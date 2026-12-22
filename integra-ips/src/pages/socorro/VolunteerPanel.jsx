@@ -8,6 +8,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useSettings } from '../../context/SettingsContext'
 import { PageHead, Card, Empty, Spinner } from '../../components/ui'
 import { StatusBadge, fmtDateTime, fmtDate } from './common'
+import { pl } from '../../utils/format'
 
 const VolunteerPanel = () => {
   const { user } = useAuth()
@@ -30,7 +31,7 @@ const VolunteerPanel = () => {
   const base = v.volunteerType === 'base'
   const ins = d.insurance
   const insTone = { vigente: 'ok', por_vencer: 'warn', vencido: 'bad', sin_seguro: 'bad' }[ins.status]
-  const insLabel = { vigente: 'Al día', por_vencer: `Vence en ${ins.daysLeft} días`, vencido: 'Vencido', sin_seguro: 'Sin seguro registrado' }[ins.status]
+  const insLabel = { vigente: 'Al día', por_vencer: `Vence en ${pl(ins.daysLeft, 'día', 'días')}`, vencido: 'Vencido', sin_seguro: 'Sin seguro registrado' }[ins.status]
 
   return (
     <>
@@ -95,7 +96,7 @@ const VolunteerPanel = () => {
               {d.openEvents.map((e) => (
                 <li key={e.id}>
                   <span className="icon-bubble brand"><MdEmergency /></span>
-                  <div className="grow"><strong><Link to={`/socorro/eventos/${e.id}`}>{e.name}</Link></strong><span>{e.code} · {e.place} · {e.personnelCount} personas</span></div>
+                  <div className="grow"><strong><Link to={`/socorro/eventos/${e.id}`}>{e.name}</Link></strong><span>{e.code} · {e.place} · {pl(e.personnelCount, 'persona', 'personas')}</span></div>
                 </li>
               ))}
             </ul>

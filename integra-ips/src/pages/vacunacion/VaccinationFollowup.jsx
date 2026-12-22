@@ -5,6 +5,7 @@ import ReminderPanel, { ReminderPreview } from './ReminderPanel'
 import api, { errorMessage } from '../../api/client'
 import { PageHead, Card, Empty, Spinner } from '../../components/ui'
 import './vacunacion.css'
+import { pl } from '../../utils/format'
 
 const fmt = (iso) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '—')
 
@@ -37,7 +38,7 @@ const VaccinationFollowup = () => {
                 <td>{r.vaccine}</td>
                 <td>{fmt(r.lastDose)}</td>
                 <td>{r.nextDose}<div className="hint">{fmt(r.dueDate)}</div></td>
-                <td><span className={`badge ${r.daysLate > 0 ? 'warn' : ''}`}>{r.daysLate > 0 ? `${r.daysLate} días tarde` : r.daysLate === 0 ? 'Hoy' : `En ${-r.daysLate} días`}</span></td>
+                <td><span className={`badge ${r.daysLate > 0 ? 'warn' : ''}`}>{r.daysLate > 0 ? `${pl(r.daysLate, 'día', 'días')} tarde` : r.daysLate === 0 ? 'Hoy' : `En ${pl(-r.daysLate, 'día', 'días')}`}</span></td>
                 <td className="actions" style={{ whiteSpace: 'nowrap' }}><button type="button" className="btn btn-ghost btn-sm" onClick={() => setPreview(r.id)}><MdNotificationsActive /> Recordatorio</button><button type="button" className="btn btn-primary btn-sm" onClick={() => navigate(`/vacunacion/registrar?documento=${r.docNumber}`)}><MdVaccines /> Registrar dosis</button></td>
               </tr>
             ))}</tbody>

@@ -4,6 +4,7 @@ import api, { errorMessage } from '../../api/client'
 import { PageHead, Card, Modal, Empty, Spinner, useToast } from '../../components/ui'
 import DiscountsCard from '../DiscountsCard'
 import { KINDS } from './common'
+import { pl } from '../../utils/format'
 
 const PLAN_KINDS = { todos: 'Todos los programas', ...KINDS }
 
@@ -73,7 +74,7 @@ const AcademicSettingsPage = () => {
                     <tr key={p.id} style={p.active ? undefined : { opacity: 0.55 }}>
                       <td style={{ whiteSpace: 'normal' }}><b>{p.name}</b>{p.description && <div style={{ fontSize: 12, color: 'var(--muted)' }}>{p.description}</div>}</td>
                       <td>{p.programKindLabel}</td>
-                      <td className="num">{p.installments}{p.intervalMonths > 1 ? <div style={{ fontSize: 12, color: 'var(--muted)' }}>cada {p.intervalMonths} meses</div> : null}</td>
+                      <td className="num">{p.installments}{p.intervalMonths > 1 ? <div style={{ fontSize: 12, color: 'var(--muted)' }}>cada {pl(p.intervalMonths, 'mes', 'meses')}</div> : null}</td>
                       <td className="actions"><button type="button" className="btn btn-ghost btn-icon" aria-label="Editar" onClick={() => setModal(p)}><MdEdit /></button><button type="button" className="btn btn-ghost btn-icon" aria-label="Eliminar" style={{ color: 'var(--bad)' }} onClick={() => removePlan(p)}><MdDelete /></button></td>
                     </tr>
                   ))}</tbody>

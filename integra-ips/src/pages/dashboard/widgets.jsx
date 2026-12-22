@@ -10,7 +10,7 @@ import {
   MdAirportShuttle, MdReceiptLong, MdMedicalServices, MdPersonSearch
 } from 'react-icons/md'
 import { Card, Empty } from '../../components/ui'
-import { formatDate, formatMoney } from '../../utils/format'
+import { formatDate, formatMoney, pl } from '../../utils/format'
 import { ROLE_LABELS, ROLE_DESCRIPTIONS } from '../../utils/permissions'
 import { readingPoints, dayTick, ReadingTip, shiftDot, SHIFT_COLORS } from '../../components/tempChart'
 
@@ -89,7 +89,7 @@ const KpiRow = ({ data, role }) => {
           <><span className={`badge ${d >= 0 ? 'ok' : 'bad'}`}>{d >= 0 ? <MdTrendingUp /> : <MdTrendingDown />} {d > 0 ? '+' : ''}{d}%</span> vs. mes anterior ({c.prevCount})</>
         )} />
       <Kpi label="Cumplimiento de registro" value={t.compliance} unit="%" icon={<MdEventAvailable />} tone={t.compliance >= 90 ? 'ok' : 'warn'}
-        foot={`${t.daysWithReading} de ${t.elapsedDays} días con temperatura registrada`}>
+        foot={`${t.daysWithReading} de ${pl(t.elapsedDays, 'día', 'días')} con temperatura registrada`}>
         <div className="progress"><span style={{ width: `${Math.min(100, t.compliance)}%` }} /></div>
       </Kpi>
       {ADMIN.includes(role) && (
@@ -367,7 +367,7 @@ const Equipment = ({ data, role }) => {
   if (!eq) return null
   const staff = STAFF.includes(role)
   return (
-    <Card title="Equipos e infraestructura" subtitle={`${eq.total} equipos activos · ${eq.units} unidades · ${eq.dueSoon} con preventivo vencido o en los próximos ${eq.thresholds.maintDays} días`}
+    <Card title="Equipos e infraestructura" subtitle={`${pl(eq.total, 'equipo', 'equipos')} activos · ${pl(eq.units, 'unidad', 'unidades')} · ${eq.dueSoon} con preventivo vencido o en los próximos ${pl(eq.thresholds.maintDays, 'día', 'días')}`}
       icon={<MdMonitorHeart style={{ color: 'var(--brand)' }} />} actions={staff ? <Link to="/equipos" className="btn btn-ghost btn-sm">Ver equipos <MdArrowForward /></Link> : null}>
       <div className="grid eq-widget-grid">
         <div>

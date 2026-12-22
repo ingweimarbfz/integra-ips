@@ -54,6 +54,7 @@ const VehiclesPage = lazy(() => import('./pages/vehiculos/VehiclesPage'))
 const VehicleDetail = lazy(() => import('./pages/vehiculos/VehicleDetail'))
 const TripsPage = lazy(() => import('./pages/vehiculos/TripsPage'))
 const TripDetail = lazy(() => import('./pages/vehiculos/TripDetail'))
+const NursingNotePage = lazy(() => import('./pages/socorro/NursingNotePage'))
 const InspectionsPage = lazy(() => import('./pages/vehiculos/InspectionsPage'))
 const InspectionForm = lazy(() => import('./pages/vehiculos/InspectionForm'))
 const InspectionDetail = lazy(() => import('./pages/vehiculos/InspectionDetail'))
@@ -214,7 +215,7 @@ const App = () => (
             <Route path="socorro/vehiculos/preoperacional/nuevo" element={<Protected module="flota" grantable={false} roles={['conductor']}><InspectionForm /></Protected>} />
             <Route path="socorro/vehiculos/preoperacional/:id" element={<Protected module="flota" roles={FLEET_VIEW}><InspectionDetail /></Protected>} />
             <Route path="socorro/vehiculos/reportes" element={<Protected module="flota" grantable={false} roles={TRIPS}><TripsPage /></Protected>} />
-            <Route path="socorro/vehiculos/reportes/:id" element={<Protected module="flota" grantable={false} roles={TRIPS}><TripDetail /></Protected>} />
+            <Route path="socorro/vehiculos/reportes/:id" element={<Protected roles={['administrador', 'conductor', 'empleado', 'voluntario']}><TripDetail /></Protected>} />
             <Route path="socorro/voluntario" element={<Protected module="voluntario" grantable={false} roles={['administrador', 'empleado', 'voluntario']}><VolunteerPanel /></Protected>} />
             <Route path="socorro/programacion" element={<Protected module={['socorro', 'educacion', 'flota']} roles={STAFF}><PlannedEventsPage /></Protected>} />
             <Route path="socorro/programacion/:id" element={<Protected module={['socorro', 'educacion', 'flota']} roles={STAFF}><PlannedEventDetail /></Protected>} />
@@ -222,6 +223,7 @@ const App = () => (
             <Route path="socorro/educacion" element={<Protected module="educacion" roles={EVENTS}><EventsPage area="educacion" key="educacion" /></Protected>} />
             <Route path="socorro/educacion/:id" element={<Protected module="educacion" roles={EVENTS}><EventDetail /></Protected>} />
             <Route path="socorro/eventos/:id" element={<Protected module={['socorro', 'educacion']} roles={EVENTS}><EventDetail /></Protected>} />
+            <Route path="notas-enfermeria/:id" element={<Protected roles={['administrador', 'empleado', 'conductor', 'voluntario']}><NursingNotePage /></Protected>} />
             <Route path="socorro/personas/reporte" element={<Protected module="reporte_voluntarios" roles={STAFF}><VolunteerReport /></Protected>} />
             <Route path="socorro/personas" element={<Protected module="personas" roles={STAFF}><PeoplePage /></Protected>} />
             <Route path="socorro/inventario" element={<Protected module="inventario" roles={STAFF}><InventoryDashboard /></Protected>} />

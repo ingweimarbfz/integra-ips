@@ -8,6 +8,7 @@ import { Spinner } from '../../components/ui'
 import { SignBlock, useDocSignatures } from '../../components/signature'
 import FormatHeader from '../talento/FormatHeader'
 import '../../components/cytology.css'
+import { pl } from '../../utils/format'
 
 const FINDING = { ok: 'Ok', parcial: 'Parcial', no_evidencia: 'No se evidencia', na: 'No aplica' }
 const fmt = (iso) => (iso ? iso.split('-').reverse().join('/') : '—')
@@ -37,7 +38,7 @@ const StdChecklistSheet = ({ standard, basePath, title, followTitle }) => {
         <table className="th-form-id">
           <tbody>
             <tr><th>Estándar:</th><td>{c.standardLabel}</td><th>{c.kind === 'seguimiento' ? 'Fecha del seguimiento:' : 'Fecha de verificación:'}</th><td>{fmt(c.date)}</td></tr>
-            <tr><th>Sede:</th><td>{c.siteName}</td><th>Resultado:</th><td>{c.kind === 'seguimiento' ? <><b>{c.compliant} de {c.total}</b> actividades en Ok</> : <><b>{c.result === 'cumple' ? 'CUMPLE' : 'NO CUMPLE'}</b> ({c.compliant} de {c.total} ítems aplicables)</>}</td></tr>
+            <tr><th>Sede:</th><td>{c.siteName}</td><th>Resultado:</th><td>{c.kind === 'seguimiento' ? <><b>{c.compliant} de {c.total}</b> actividades en Ok</> : <><b>{c.result === 'cumple' ? 'CUMPLE' : 'NO CUMPLE'}</b> ({c.compliant} de {pl(c.total, 'ítem', 'ítems')} aplicables)</>}</td></tr>
           </tbody>
         </table>
         {c.kind === 'seguimiento' ? (

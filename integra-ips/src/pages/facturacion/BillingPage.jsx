@@ -6,7 +6,7 @@ import api, { errorMessage } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import { useSettings } from '../../context/SettingsContext'
 import { PageHead, Card, Modal, Empty, Spinner, useToast } from '../../components/ui'
-import { formatMoney } from '../../utils/format'
+import { formatMoney, pl } from '../../utils/format'
 import '../../components/cytology.css'
 import './facturacion.css'
 
@@ -40,7 +40,7 @@ const BillingDashboard = () => {
         <Kpi label="Cuentas por cobrar" value={formatMoney(k.emitidoValor)} foot={`${plural(k.emitidoCount, 'cuenta emitida', 'cuentas emitidas')} sin pagar`} icon={<MdReceiptLong />} tone="navy" />
         <Kpi label={`Recaudado ${d.year}`} value={formatMoney(k.pagadoValor)} foot={plural(k.pagadoCount, 'cuenta pagada', 'cuentas pagadas')} icon={<MdPayments />} tone="ok" />
         <Kpi label="Cartera vencida (> 30 días)" value={formatMoney(k.vencidoValor)} foot={plural(k.vencidoCount, 'cuenta', 'cuentas')} icon={<MdWarning />} tone={k.vencidoCount ? 'warn' : 'ok'} />
-        <Kpi label="Recaudo" value={k.recaudo == null ? '—' : `${k.recaudo}%`} foot={k.promedioDiasPago == null ? 'Sin pagos registrados' : `Pagan en ${k.promedioDiasPago} días en promedio`} icon={<MdPercent />} />
+        <Kpi label="Recaudo" value={k.recaudo == null ? '—' : `${k.recaudo}%`} foot={k.promedioDiasPago == null ? 'Sin pagos registrados' : `Pagan en ${pl(k.promedioDiasPago, 'día', 'días')} en promedio`} icon={<MdPercent />} />
         <Kpi label="Convenios vigentes" value={k.conveniosVigentes} foot={`Descuentos otorgados ${formatMoney(k.descuentosConvenio)}`} icon={<MdHandshake />} />
       </div>
       <div className="grid grid-2" style={{ alignItems: 'start' }}>
@@ -77,7 +77,7 @@ const BillingDashboard = () => {
                 <PieChart><Pie data={d.mix} dataKey="servicios" nameKey="name" innerRadius={38} outerRadius={62} isAnimationActive={false}>{d.mix.map((m, i) => <Cell key={m.name} fill={mixColors[i]} />)}</Pie><Tooltip /></PieChart>
               </ResponsiveContainer></div>
               <div style={{ flex: 1, minWidth: 160, display: 'flex', flexDirection: 'column', gap: 8 }}>{d.mix.map((m, i) => (
-                <div key={m.name} style={{ display: 'flex', gap: 8, alignItems: 'center' }}><span style={{ width: 10, height: 10, borderRadius: 3, background: mixColors[i], flex: '0 0 auto' }} /><div><strong style={{ color: 'var(--ink)', fontSize: 13 }}>{m.name}</strong><div className="hint">{m.servicios} servicios · {formatMoney(m.valor)}</div></div></div>
+                <div key={m.name} style={{ display: 'flex', gap: 8, alignItems: 'center' }}><span style={{ width: 10, height: 10, borderRadius: 3, background: mixColors[i], flex: '0 0 auto' }} /><div><strong style={{ color: 'var(--ink)', fontSize: 13 }}>{m.name}</strong><div className="hint">{pl(m.servicios, 'servicio', 'servicios')} · {formatMoney(m.valor)}</div></div></div>
               ))}</div>
             </div>
           </Card>
@@ -110,7 +110,7 @@ const BillingDashboard = () => {
         </ResponsiveContainer></div>
       </Card>
       {d.overdue.length > 0 && (
-        <div className="alert warn" style={{ margin: 0 }}><MdTimer /><span><b>Cuentas con más de 30 días sin pago:</b> {d.overdue.map((o) => `${o.code} (${o.eps}, ${o.dias} días, ${formatMoney(o.total)})`).join(' · ')}</span></div>
+        <div className="alert warn" style={{ margin: 0 }}><MdTimer /><span><b>Cuentas con más de 30 días sin pago:</b> {d.overdue.map((o) => `${o.code} (${o.eps}, ${pl(o.dias, 'día', 'días')}, ${formatMoney(o.total)})`).join(' · ')}</span></div>
       )}
     </div>
   )

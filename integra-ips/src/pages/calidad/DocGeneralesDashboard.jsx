@@ -7,6 +7,7 @@ import api, { errorMessage } from '../../api/client'
 import { PageHead, Card, Empty, Spinner } from '../../components/ui'
 import { FileIcon, VAL, date } from '../estandares/StdDocumentsPage'
 import './calidad.css'
+import { pl } from '../../utils/format'
 
 const Kpi = ({ label, value, foot, icon, tone = '' }) => (
   <div className="card kpi"><div className="kpi-top"><span className="kpi-label">{label}</span><span className={`kpi-icon ${tone}`}>{icon}</span></div><div className="kpi-value" style={{ fontSize: 24 }}>{value}</div>{foot && <div className="kpi-foot">{foot}</div>}</div>
@@ -35,7 +36,7 @@ const DocGeneralesDashboard = () => {
       <ServiceTabs services={d.services} value={svc} onChange={pick} allValue="todos" />
       <div className="stack">
         <div className="grid grid-kpi">
-          <Kpi label="Documentos" value={k.documentos} foot={`${k.items} ítems principales · ${k.carpetas} carpetas`} icon={<MdDescription />} />
+          <Kpi label="Documentos" value={k.documentos} foot={`${pl(k.items, 'ítem', 'ítems')} principales · ${k.carpetas} carpetas`} icon={<MdDescription />} />
           <Kpi label="Carpetas sin documentos" value={k.sinCargar} foot="Pendientes por cargar" icon={<MdFolderOff />} tone={k.sinCargar ? 'warn' : 'ok'} />
           <Kpi label="Por vencer" value={k.porVencer} foot="En los próximos 30 días" icon={<MdWarning />} tone={k.porVencer ? 'warn' : 'ok'} />
           <Kpi label="Vencidos" value={k.vencidos} foot="Actualízalos" icon={<MdEventBusy />} tone={k.vencidos ? 'warn' : 'ok'} />

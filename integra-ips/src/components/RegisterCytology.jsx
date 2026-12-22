@@ -3,7 +3,7 @@ import InvoicePicker from './InvoicePicker'
 import { MdSave, MdCheckCircle, MdErrorOutline, MdPerson, MdPhone, MdFemale, MdVisibility, MdAssignmentInd, MdReceipt } from 'react-icons/md'
 import useRegisterCytology from '../hooks/useRegisterCytology'
 import { regimenes, tipoDocumento, solicitudServicio, ocupacion, estadoCivil } from '../utils/dataGeneral'
-import { formatDate, formatMoney } from '../utils/format'
+import { formatDate, formatMoney, pl } from '../utils/format'
 import { PageHead, Card, Spinner } from './ui'
 import './cytology.css'
 import '../pages/facturacion/facturacion.css'
@@ -102,7 +102,7 @@ const RegisterCytology = () => {
             {F({ name: 'numDocumento', label: 'N° documento', req: true, inputMode: 'numeric', placeholder: '1065123456' })}
             {F({ name: 'lugarExped', label: 'Lugar de expedición' })}
             {F({ name: 'fechaNacimiento', label: 'Fecha de nacimiento', type: 'date', req: true, max: d.fechaExamen })}
-            <RO label="Edad" value={edad === '' ? '' : `${edad} años`} hint="Se calcula con la fecha de nacimiento" />
+            <RO label="Edad" value={edad === '' ? '' : `${pl(edad, 'año', 'años')}`} hint="Se calcula con la fecha de nacimiento" />
             {S({ name: 'estadoCivil', label: 'Estado civil', options: estadoCivil, optKey: 'tipoEstadoCivil' })}
             {S({ name: 'ocupacion', label: 'Ocupación', options: ocupacion, optKey: 'tipoOcupacion' })}
             {S({ name: 'solicitudServ', label: 'Solicitud del servicio', options: solicitudServicio, optKey: 'tipoSolicitud' })}

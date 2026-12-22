@@ -12,6 +12,7 @@ import { useSettings } from '../../context/SettingsContext'
 import { PageHead, Card, Empty, Spinner } from '../../components/ui'
 import { VehicleIcon, StatusPill, DocBadge, km, money } from './common'
 import { fmtDateTime, duration } from '../socorro/common'
+import { pl } from '../../utils/format'
 
 const axis = { fontSize: 11, fill: '#6B7280' }
 const currentMonth = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date()).slice(0, 7)
@@ -34,6 +35,8 @@ const FleetDashboard = () => {
   const [error, setError] = useState('')
   const [pre, setPre] = useState(null)
   const driver = user.role === 'conductor'
+  const [mine, setMine] = useState(null)
+  useEffect(() => { if (driver) api.get('/vehiculos/mis-servicios', { noCache: true }).then(({ data }) => setMine(data)).catch(() => {}) }, [driver])
   const fleetLinks = user.role !== 'invitado'
 
   useEffect(() => {
@@ -52,6 +55,20 @@ const FleetDashboard = () => {
         <MonthPicker value={month} max={currentMonth()} onChange={setMonth} />
         {driver && <Link to="/socorro/vehiculos/reportes" className="btn btn-primary"><MdAdd /> Reporte diario</Link>}
       </PageHead>
+      {driver && mine && (mine.services.length > 0 || mine.open.length > 0) && (
+        <div style={{ marginBottom: 18 }}><Card title="Tus servicios asignados" subtitle="Registra la salida del vehículo cuando vayas a salir">
+          <ul className="list">
+            {mine.services.map((s) => (
+              <li key={`s${s.eventId}`}><div className="grow"><strong>{s.name} · {s.code}</strong><span>{s.place || '—'} · en curso desde {fmtDateTime(s.startedAt)}</span></div>
+                <Link className="btn btn-primary btn-sm" to={`/socorro/vehiculos/reportes?evento=${s.eventId}`}><MdAdd /> Registrar salida</Link></li>
+            ))}
+            {mine.open.map((t) => (
+              <li key={`t${t.id}`}><div className="grow"><strong>{t.code} · Móvil {t.movil}</strong><span>Actividad abierta: {t.activity}</span></div>
+                <Link className="btn btn-outline btn-sm" to={`/socorro/vehiculos/reportes/${t.id}`}>Ver y cerrar</Link></li>
+            ))}
+          </ul>
+        </Card></div>
+      )}
       <div style={{ marginBottom: 18 }}><PendingSignatures /></div>
 
       {error && <div className="alert bad" style={{ marginBottom: 18 }}><MdErrorOutline /><span>{error}</span></div>}
@@ -89,7 +106,7 @@ const FleetDashboard = () => {
                 <Kpi label="Mantenimiento" value={money(d.kpis.monthMaintenance)} icon={<MdBuild />} tone="ok" foot="Mano de obra + repuestos" />
               </>
             )}
-            <Kpi label="Alertas" value={d.kpis.alerts} icon={<MdWarning />} tone={d.kpis.alerts ? '' : 'ok'} foot={`SOAT ≤ ${d.thresholds.docDays} días · preventivo ≤ ${d.thresholds.maintDays} días o ${d.thresholds.maintKm} km`} />
+            <Kpi label="Alertas" value={d.kpis.alerts} icon={<MdWarning />} tone={d.kpis.alerts ? '' : 'ok'} foot={`SOAT ≤ ${pl(d.thresholds.docDays, 'día', 'días')} · preventivo ≤ ${pl(d.thresholds.maintDays, 'día', 'días')} o ${d.thresholds.maintKm} km`} />
           </div>
 
           {pre && pre.noAptoToday > 0 && (

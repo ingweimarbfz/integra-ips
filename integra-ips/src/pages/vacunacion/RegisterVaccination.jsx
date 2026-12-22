@@ -6,7 +6,7 @@ import { PageHead, Card, Spinner } from '../../components/ui'
 import InvoicePicker from '../../components/InvoicePicker'
 import useServiceInvoice from '../../hooks/useServiceInvoice'
 import { tipoDocumento } from '../../utils/dataGeneral'
-import { formatMoney } from '../../utils/format'
+import { formatMoney, pl } from '../../utils/format'
 import './vacunacion.css'
 import { DocInput, PhoneInput } from '../../components/inputs'
 
@@ -134,7 +134,7 @@ const RegisterVaccination = () => {
             <div className="field"><label>N° documento <span className="req">*</span></label><DocInput value={f.docNumber} onChange={set('docNumber')} docType={f.docType} onBlur={() => lookup(f.docNumber)} /></div>
             <div className="field"><label>Nombres <span className="req">*</span></label><input value={f.names} onChange={set('names')} /></div>
             <div className="field"><label>Apellidos</label><input value={f.surnames} onChange={set('surnames')} /></div>
-            <div className="field"><label>Fecha de nacimiento <span className="req">*</span></label><input type="date" value={f.birthDate} max={form.today} onChange={set('birthDate')} />{f.birthDate && <span className="hint">{age(f.birthDate, form.today)} años</span>}</div>
+            <div className="field"><label>Fecha de nacimiento <span className="req">*</span></label><input type="date" value={f.birthDate} max={form.today} onChange={set('birthDate')} />{f.birthDate && <span className="hint">{pl(age(f.birthDate, form.today), 'año', 'años')}</span>}</div>
             <div className="field"><label>Sexo</label><select value={f.sex} onChange={set('sex')}><option value="">—</option><option value="F">Femenino</option><option value="M">Masculino</option><option value="I">Intersexual</option></select></div>
             <div className="field"><label>Grupo poblacional</label><select value={f.populationGroup} onChange={set('populationGroup')}>{form.groups.map((g) => <option key={g} value={g}>{g}</option>)}</select></div>
             <div className="field"><label>Pertenencia étnica</label><select value={f.ethnicity} onChange={set('ethnicity')}><option value="">Ninguna</option><option>Indígena</option><option>Afrocolombiano</option><option>Raizal</option><option>Palenquero</option><option>Rrom</option></select></div>

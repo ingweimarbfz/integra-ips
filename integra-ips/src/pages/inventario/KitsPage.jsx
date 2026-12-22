@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext'
 import { SITE_TYPES } from '../../utils/permissions'
 import { PageHead, Card, Modal, Empty, Spinner, useToast } from '../../components/ui'
 import { qty } from './common'
+import { pl } from '../../utils/format'
 
 // IIPS-024 · Kits biomédicos, botiquines y dotación de ambulancias.
 // Cada uno es una bodega de la sede (su stock real) con una dotación estándar (lo que debe tener).
@@ -47,7 +48,7 @@ const KitForm = ({ initial, sites, vehicles, users, onClose, onSaved }) => {
               {vehicles.filter((v) => v.isAmbulance).map((v) => <option key={v.id} value={v.id}>Móvil {v.movil} · {v.plate} · {v.ambulanceType}</option>)}
             </select></div>
         )}
-        <div className="field span-all"><label>Nombre <span className="req">*</span></label><input value={f.name} onChange={set('name')} placeholder={f.kind === 'botiquin' ? 'Ej. Botiquín tipo A · Socorro 1' : f.kind === 'kit' ? 'Ej. Kit de trauma 1' : 'Ej. Dotación Móvil 101'} maxLength={120} /></div>
+        <div className="field span-all"><label>Nombre <span className="req">*</span></label><input value={f.name} onChange={set('name')} placeholder={f.kind === 'botiquin' ? 'Ej. Botiquín tipo A · Gestión del riesgo 1' : f.kind === 'kit' ? 'Ej. Kit de trauma 1' : 'Ej. Dotación Móvil 101'} maxLength={120} /></div>
         <div className="field"><label>Sede <span className="req">*</span></label>
           <select value={f.siteId} onChange={set('siteId')}>
             <option value="">Selecciona…</option>
@@ -104,9 +105,27 @@ const KitManager = ({ kit: initial, admin, warehouses, onClose, onChanged, toast
       toast(data.moved.length ? `Repuesto: ${data.moved.map((m) => `${m.quantity} ${m.name}`).join(', ')}${data.short.length ? `. Faltó en la bodega: ${data.short.map((m) => `${m.quantity} ${m.name}`).join(', ')}` : ''}` : data.short.length ? `La bodega no tiene: ${data.short.map((m) => m.name).join(', ')}` : 'No hay faltantes', data.short.length ? 'bad' : 'ok')
     } catch (e) { toast(errorMessage(e), 'bad') } finally { setBusy('') }
   }
+  const writeOff = async (itemIds) => {
+    setBusy('baja')
+    try {
+      const { data } = await api.post(`/inventario/kits/${kit.id}/baja-vencidos`, { itemIds })
+      setKit(data.kit); onChanged()
+      toast(`Dado de baja: ${data.removed.map((m) => `${qty(m.quantity)} ${m.name}${m.lot ? ` (lote ${m.lot})` : ''}`).join(', ')}. Ahora puedes reponerlos.`)
+    } catch (e) { toast(errorMessage(e), 'bad') } finally { setBusy('') }
+  }
+  const replenishOne = async (productId) => {
+    if (dirty) return toast('Guarda primero la dotación', 'bad')
+    setBusy(`rep${productId}`)
+    try {
+      const { data } = await api.post(`/inventario/kits/${kit.id}/reponer`, { fromWarehouseId: Number(from), productIds: [productId] })
+      setKit(data.kit); onChanged()
+      toast(data.moved.length ? `Repuesto: ${data.moved.map((m) => `${qty(m.quantity)} ${m.name}`).join(', ')}` : 'La bodega elegida no tiene ese producto', data.moved.length ? 'ok' : 'bad')
+    } catch (e) { toast(errorMessage(e), 'bad') } finally { setBusy('') }
+  }
+  const pend = kit.pending || { missing: [], expired: [] }
   const dismantle = async () => {
     setBusy('des')
-    try { const { data } = await api.post(`/inventario/kits/${kit.id}/desarmar`, { toWarehouseId: Number(toWh) }); toast(`${data.deleted ? 'Eliminado' : 'Desactivado'}: ${data.returned} lote(s) devueltos a la bodega`); onChanged(); onClose() } catch (e) { toast(errorMessage(e), 'bad'); setBusy('') }
+    try { const { data } = await api.post(`/inventario/kits/${kit.id}/desarmar`, { toWarehouseId: Number(toWh) }); toast(`${data.deleted ? 'Eliminado' : 'Desactivado'}: ${pl(data.returned, 'lote', 'lotes')} devueltos a la bodega`); onChanged(); onClose() } catch (e) { toast(errorMessage(e), 'bad'); setBusy('') }
   }
   const grouped = comps.map((c) => ({ c, items: rows.filter((r) => (r.compartment || comps[0]) === c) })).concat([{ c: null, items: rows.filter((r) => r.compartment && !comps.includes(r.compartment)) }]).filter((g) => g.c || g.items.length)
   return (
@@ -118,6 +137,26 @@ const KitManager = ({ kit: initial, admin, warehouses, onClose, onChanged, toast
       </>}>
       <div className="stack" style={{ gap: 14 }}>
         <div className="alert info" style={{ margin: 0 }}><MdInventory2 /><span><b>Debe tener</b> es la dotación estándar que defines aquí. <b>Tiene</b> es su inventario real: entra con «Reponer faltantes» (o con un traslado) y sale cuando se gasta en un evento o traslado.</span></div>
+        {(pend.missing.length > 0 || pend.expired.length > 0) && (
+          <div className="kit-comp kit-pending">
+            <div className="kit-comp-head"><b>Pendientes</b><span>{pl(pend.missing.length, 'faltante', 'faltantes')} · {pl(pend.expired.length, 'lote vencido', 'lotes vencidos')}</span></div>
+            <table className="table"><thead><tr><th>Producto</th><th>Compartimiento</th><th>Situación</th>{admin && <th className="actions" />}</tr></thead>
+              <tbody>
+                {pend.expired.map((l) => (
+                  <tr key={`v${l.itemId}`}><td><strong style={{ color: 'var(--ink)' }}>{l.name}</strong> <small style={{ color: 'var(--muted)' }}>lote {l.lot || 's/n'}</small></td><td>{l.compartment}</td>
+                    <td><span className="badge bad">Vencido el {l.expiryDate?.split('-').reverse().join('/')} · {qty(l.stock)}</span></td>
+                    {admin && <td className="actions"><button type="button" className="btn btn-outline btn-sm" disabled={busy === 'baja'} onClick={() => writeOff([l.itemId])}><MdDelete /> Dar de baja</button></td>}</tr>
+                ))}
+                {pend.missing.map((m) => (
+                  <tr key={`f${m.productId}`}><td><strong style={{ color: 'var(--ink)' }}>{m.name}</strong> <small style={{ color: 'var(--muted)' }}>{m.code}</small></td><td>{m.compartment}</td>
+                    <td><span className="badge warn">Falta {qty(m.missing)} (tiene {qty(m.stock)} de {qty(m.quantity)})</span></td>
+                    {admin && <td className="actions"><button type="button" className="btn btn-outline btn-sm" disabled={!from || busy === `rep${m.productId}`} onClick={() => replenishOne(m.productId)}><MdLocalShipping /> Reponer</button></td>}</tr>
+                ))}
+              </tbody></table>
+            {admin && pend.expired.length > 1 && <button type="button" className="btn btn-ghost btn-sm" style={{ marginTop: 6 }} disabled={busy === 'baja'} onClick={() => writeOff()}><MdDelete /> Dar de baja todos los vencidos</button>}
+            {admin && <span className="hint" style={{ display: 'block', marginTop: 6 }}>Se repone desde la bodega elegida abajo. Al dar de baja un vencido, queda como faltante y se repone igual.</span>}
+          </div>
+        )}
         {admin && (
           <div className="kit-tools">
             <div className="field" style={{ flex: '2 1 260px' }}><label>Agregar producto a la dotación</label><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Busca por código o nombre" />
@@ -128,7 +167,7 @@ const KitManager = ({ kit: initial, admin, warehouses, onClose, onChanged, toast
         )}
         {grouped.map((g) => (
           <div key={g.c || 'otros'} className="kit-comp">
-            <div className="kit-comp-head"><b>{g.c || 'Sin compartimiento'}</b><span>{g.items.length} producto(s)</span>
+            <div className="kit-comp-head"><b>{g.c || 'Sin compartimiento'}</b><span>{pl(g.items.length, 'producto', 'productos')}</span>
               {admin && g.c && !g.items.length && comps.length > 1 && <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setComps(comps.filter((c) => c !== g.c)); setDirty(true) }}>Quitar</button>}</div>
             {g.items.length > 0 && (
               <table className="table"><thead><tr><th>Producto</th>{admin && <th style={{ width: 170 }}>Compartimiento</th>}<th className="num" style={{ width: 110 }}>Debe tener</th><th className="num">Tiene</th><th className="num">Falta</th>{admin && <th className="actions" />}</tr></thead>
@@ -164,7 +203,7 @@ const KitManager = ({ kit: initial, admin, warehouses, onClose, onChanged, toast
       {confirm && (
         <Modal title={`Desarmar ${kit.name}`} size="sm" onClose={() => setConfirm(false)} footer={<><button type="button" className="btn btn-outline" onClick={() => setConfirm(false)}>Cancelar</button><button type="button" className="btn btn-danger" onClick={dismantle} disabled={!toWh || busy === 'des'}>{busy === 'des' ? <Spinner /> : <MdDelete />} Desarmar</button></>}>
           <div className="stack" style={{ gap: 10 }}>
-            <p style={{ margin: 0 }}>Todo su contenido ({kit.lines.length} lote(s)) vuelve a la bodega que elijas, así que el inventario no se pierde. Si nunca tuvo movimientos se elimina; si los tuvo, queda inactivo para conservar el historial.</p>
+            <p style={{ margin: 0 }}>Todo su contenido ({pl(kit.lines.length, 'lote', 'lotes')}) vuelve a la bodega que elijas, así que el inventario no se pierde. Si nunca tuvo movimientos se elimina; si los tuvo, queda inactivo para conservar el historial.</p>
             <div className="field"><label>Bodega que recibe</label><select value={toWh} onChange={(e) => setToWh(e.target.value)}><option value="">Selecciona…</option>{sources.map((w) => <option key={w.id} value={w.id}>{w.name}{w.isGeneral ? ' (general)' : ''}</option>)}</select></div>
           </div>
         </Modal>
@@ -177,11 +216,18 @@ const KitCard = ({ k, admin, onEdit, onManage }) => (
   <Card title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>{ICON[k.kind]} {k.name}</span>}
     subtitle={`${KINDS[k.kind]}${k.ambulanceType ? ` ${k.ambulanceType}` : ''} · ${k.siteName}${k.vehicle ? ` · Móvil ${k.vehicle.movil}` : ''}${k.responsible ? ` · ${k.responsible}` : ''}`}
     actions={<>
-      {k.dotation.length === 0 ? <span className="badge">Sin dotación definida</span> : k.complete ? <span className="badge ok"><MdCheckCircle /> Completo</span> : <span className="badge warn"><MdWarning /> Faltan {k.missingItems}</span>}
+      {k.dotation.length === 0 ? <span className="badge">Sin dotación definida</span> : k.complete ? <span className="badge ok"><MdCheckCircle /> Completo</span> : <span className="badge warn"><MdWarning /> {k.missingItems === 1 ? 'Falta' : 'Faltan'} {k.missingItems}</span>}
       {k.expired > 0 && <span className="badge bad">{k.expired} vencido{k.expired === 1 ? '' : 's'}</span>}
     </>}>
+    {(k.pending?.missing.length > 0 || k.pending?.expired.length > 0) && (
+      <ul className="kit-pend-list">
+        {k.pending.expired.slice(0, 3).map((l) => <li key={`v${l.itemId}`} className="bad-text"><b>{l.name}</b> vencido · {l.compartment}</li>)}
+        {k.pending.missing.slice(0, 4).map((m) => <li key={`f${m.productId}`}><b>{m.name}</b> falta {qty(m.missing)} · {m.compartment}</li>)}
+        {(k.pending.expired.length + k.pending.missing.length) > 7 && <li>y {(k.pending.expired.length + k.pending.missing.length) - 7} más…</li>}
+      </ul>
+    )}
     <div className="kit-summary">
-      <span><b>{k.dotation.length}</b> en la dotación</span><span><b>{k.compartments.length}</b> compartimientos</span>{k.outside.length > 0 && <span className="warn-text"><b>{k.outside.length}</b> fuera de la dotación</span>}
+      <span><b>{k.dotation.length}</b> en la dotación</span><span><b>{k.compartments.length}</b> {Math.abs(Number(k.compartments.length)) === 1 ? 'compartimiento' : 'compartimientos'}</span>{k.outside.length > 0 && <span className="warn-text"><b>{k.outside.length}</b> fuera de la dotación</span>}
     </div>
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
       <button type="button" className="btn btn-primary btn-sm" onClick={onManage}><MdInventory2 /> {admin ? 'Dotación y contenido' : 'Ver contenido'}</button>

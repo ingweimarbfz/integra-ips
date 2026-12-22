@@ -3,6 +3,7 @@ import { MdErrorOutline, MdAdd, MdDelete, MdMoveToInbox, MdLocalShipping, MdOutb
 import api, { errorMessage } from '../../api/client'
 import { Modal, Spinner } from '../../components/ui'
 import { CATEGORY_LABELS, CATEGORY_PLURAL, CATEGORY_TONE, qty } from '../socorro/common'
+import { pl } from '../../utils/format'
 
 export { CATEGORY_LABELS, CATEGORY_PLURAL, CATEGORY_TONE, qty }
 export const CATEGORY_ORDER = ['medicamento', 'dispositivo_medico', 'reactivo', 'operacional', 'no_operacional']
@@ -31,7 +32,7 @@ export const CategoryBadge = ({ category }) => <span className={`badge ${CATEGOR
 export const ExpiryBadge = ({ line }) => {
   if (!line.expiryDate) return <span style={{ color: 'var(--muted)' }}>—</span>
   if (line.expired) return <span className="badge bad">Vencido · {fmtDay(line.expiryDate)}</span>
-  if (line.expiringSoon) return <span className="badge warn" title={`Vence en ${line.daysToExpiry} días`}>{fmtDay(line.expiryDate)}</span>
+  if (line.expiringSoon) return <span className="badge warn" title={`Vence en ${pl(line.daysToExpiry, 'día', 'días')}`}>{fmtDay(line.expiryDate)}</span>
   return <span>{fmtDay(line.expiryDate)}</span>
 }
 
@@ -196,7 +197,7 @@ export const TransferModal = ({ warehouses, fromId, defaultTo, onClose, onSaved 
   )
 }
 
-// ---------------------------------------------------------------- Entrega semanal a un servicio de IPS, Educación o Socorro
+// ---------------------------------------------------------------- Entrega semanal a un servicio de IPS, Educación o Gestión del riesgo
 export const DeliveryModal = ({ warehouses, warehouseId, onClose, onSaved }) => {
   const options = warehouses.filter((w) => w.active)
   const [wh, setWh] = useState(String(warehouseId || options[0]?.id || ''))

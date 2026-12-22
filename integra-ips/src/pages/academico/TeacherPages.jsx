@@ -4,6 +4,7 @@ import { MdGroups, MdLibraryBooks, MdAssignment, MdGrading, MdErrorOutline, MdRa
 import api, { errorMessage } from '../../api/client'
 import { PageHead, Card, Empty, Spinner } from '../../components/ui'
 import { GradesTab, SubmissionsModal } from './CoursePage'
+import { pl } from '../../utils/format'
 
 const dt = (iso) => (iso ? new Date(iso).toLocaleString('es-CO', { timeZone: 'America/Bogota', dateStyle: 'medium', timeStyle: 'short' }) : 'Sin fecha')
 const useMyGroups = () => {
@@ -22,7 +23,7 @@ export const TeacherGroupsPage = () => {
       <PageHead title="Mis grupos" subtitle="Los grupos donde tienes clases asignadas: material de estudio, talleres y calificaciones" />
       {d.groups.length === 0 ? <Card><Empty icon={<MdGroups />}>Aún no tienes grupos asignados.</Empty></Card> : (
         <div className="grid grid-3">{d.groups.map((g) => (
-          <Card key={g.id} title={g.code} subtitle={[g.program, g.period].filter(Boolean).join(' · ')} icon={<MdGroups style={{ color: 'var(--brand)' }} />} actions={<span className="badge">{g.students} estudiantes</span>}>
+          <Card key={g.id} title={g.code} subtitle={[g.program, g.period].filter(Boolean).join(' · ')} icon={<MdGroups style={{ color: 'var(--brand)' }} />} actions={<span className="badge">{pl(g.students, 'estudiante', 'estudiantes')}</span>}>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <Link className="btn btn-outline btn-sm" to={`/educacion/grupos/${g.id}/aula`}><MdLibraryBooks /> Material</Link>
               <Link className="btn btn-outline btn-sm" to={`/educacion/grupos/${g.id}/aula?tab=talleres`}><MdAssignment /> Talleres y entregas</Link>

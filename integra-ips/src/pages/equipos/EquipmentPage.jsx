@@ -7,6 +7,7 @@ import { can } from '../../utils/permissions'
 import { PageHead, Card, Modal, Empty, Spinner } from '../../components/ui'
 import { CATEGORY, STATUS, CategoryIcon, StatusBadge, NextBadge, WarrantyBadge } from './common'
 import InventoryReport from './InventoryReport'
+import { pl } from '../../utils/format'
 
 export const EMPTY_EQUIPMENT = {
   name: '', category: 'biomedico', brand: '', model: '', serial: '', invima: '', riskClass: '', serviceId: '', supplier: '',
@@ -108,7 +109,7 @@ const EquipmentPage = () => {
       </PageHead>
 
       <div className="grid grid-kpi" style={{ marginBottom: 18 }}>
-        <div className="card kpi"><div className="kpi-top"><span className="kpi-label">Equipos activos</span><span className="kpi-icon navy"><MdMedicalServices /></span></div><div className="kpi-value">{live.length}</div><div className="kpi-foot">{live.reduce((a, r) => a + r.quantity, 0)} unidades en inventario</div></div>
+        <div className="card kpi"><div className="kpi-top"><span className="kpi-label">Equipos activos</span><span className="kpi-icon navy"><MdMedicalServices /></span></div><div className="kpi-value">{live.length}</div><div className="kpi-foot">{pl(live.reduce((a, r) => a + r.quantity, 0), 'unidad', 'unidades')} en inventario</div></div>
         <div className="card kpi"><div className="kpi-top"><span className="kpi-label">Operativos</span><span className="kpi-icon ok"><MdMedicalServices /></span></div><div className="kpi-value">{count('operativo')}</div></div>
         <div className="card kpi"><div className="kpi-top"><span className="kpi-label">En mantenimiento</span><span className="kpi-icon warn"><MdMedicalServices /></span></div><div className="kpi-value">{count('en_mantenimiento')}</div></div>
         <div className="card kpi"><div className="kpi-top"><span className="kpi-label">Fuera de servicio</span><span className="kpi-icon"><MdMedicalServices /></span></div><div className="kpi-value" style={{ color: count('fuera_servicio') ? 'var(--bad)' : undefined }}>{count('fuera_servicio')}</div></div>

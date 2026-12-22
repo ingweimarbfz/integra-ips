@@ -8,6 +8,7 @@ import { useAuth } from '../../context/AuthContext'
 import { PageHead, Card, Modal, Empty, Spinner, useToast } from '../../components/ui'
 import { DocForm, FileIcon, Viewer, date } from './StdDocumentsPage'
 import '../../components/richtext/richtext.css'
+import { pl } from '../../utils/format'
 
 const STATUS = { cumple: ['Cumple', 'ok', MdCheckCircle], por_vencer: ['Por vencer', 'warn', MdWarning], vencido: ['Vencido', 'bad', MdCancel], faltante: ['Faltante', 'bad', MdCancel] }
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date())
@@ -206,7 +207,7 @@ const StdFolderPage = ({ standard, title, subtitle, docsPath, basePath, followUp
       {bridge}
 
       <div className="grid grid-kpi">
-        <div className="card kpi"><div className="kpi-top"><span className="kpi-label">Cumplimiento de la carpeta</span><span className={`kpi-icon ${pct === 100 ? 'ok' : 'warn'}`}><MdFolderSpecial /></span></div><div className="kpi-value">{pct}%</div><div className="kpi-foot">{s.cumple + s.porVencer} de {s.total} documentos obligatorios · {siteName}</div></div>
+        <div className="card kpi"><div className="kpi-top"><span className="kpi-label">Cumplimiento de la carpeta</span><span className={`kpi-icon ${pct === 100 ? 'ok' : 'warn'}`}><MdFolderSpecial /></span></div><div className="kpi-value">{pct}%</div><div className="kpi-foot">{s.cumple + s.porVencer} de {pl(s.total, 'documento', 'documentos')} obligatorios · {siteName}</div></div>
         <div className="card kpi"><div className="kpi-top"><span className="kpi-label">Faltantes</span><span className="kpi-icon"><MdCancel /></span></div><div className="kpi-value">{s.faltante}</div><div className="kpi-foot">Sin documento cargado</div></div>
         <div className="card kpi"><div className="kpi-top"><span className="kpi-label">Vencidos / por vencer</span><span className="kpi-icon warn"><MdWarning /></span></div><div className="kpi-value">{s.vencido} <small>/ {s.porVencer}</small></div><div className="kpi-foot">Aviso 30 días antes</div></div>
         <div className="card kpi"><div className="kpi-top"><span className="kpi-label">Última verificación</span><span className="kpi-icon navy"><MdFactCheck /></span></div><div className="kpi-value" style={{ fontSize: 20 }}>{last ? fmt(last.date) : '—'}</div><div className="kpi-foot">{last ? <><span className={`badge ${last.result === 'cumple' ? 'ok' : 'bad'}`}>{last.result === 'cumple' ? 'Cumple' : 'No cumple'}</span> {last.code}</> : 'Sin verificar en esta carpeta'}</div></div>

@@ -8,6 +8,7 @@ import { Spinner } from '../../components/ui'
 import { SignBlock, useDocSignatures } from '../../components/signature'
 import { CATEGORY_ORDER, CATEGORY_PLURAL, fmtDay, qty } from './common'
 import '../../components/cytology.css'
+import { pl } from '../../utils/format'
 
 // Columnas regulatorias por categoría (Resolución 3100 de 2019).
 const COLUMNS = {
@@ -80,7 +81,7 @@ const InventorySheet = () => {
               <thead><tr><th>Bodega</th>{CATEGORY_ORDER.map((c) => <th key={c}>{CATEGORY_PLURAL[c]}</th>)}<th>Total</th><th>Alertas</th></tr></thead>
               <tbody>{summary.byWarehouse.map((w) => (
                 <tr key={w.warehouseId}><td><b>{w.name}</b>{w.isGeneral ? ' (general)' : ''}</td>{CATEGORY_ORDER.map((c) => <td key={c}>{qty(w.byCategory.find((x) => x.key === c).units)}</td>)}<td><b>{qty(w.units)}</b></td>
-                  <td>{[w.low && `${w.low} bajo mínimo`, w.expired && `${w.expired} vencidos`, w.expiringSoon && `${w.expiringSoon} por vencer`].filter(Boolean).join(' · ') || 'OK'}</td></tr>
+                  <td>{[w.low && `${w.low} bajo mínimo`, w.expired && `${pl(w.expired, 'vencido', 'vencidos')}`, w.expiringSoon && `${w.expiringSoon} por vencer`].filter(Boolean).join(' · ') || 'OK'}</td></tr>
               ))}</tbody>
             </table>
           </section>

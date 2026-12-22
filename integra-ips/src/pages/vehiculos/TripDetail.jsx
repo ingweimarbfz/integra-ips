@@ -11,7 +11,9 @@ import { km, money } from './common'
 import { fmtDate, fmtTime, duration } from '../socorro/common'
 import '../../components/cytology.css'
 import { SignBlock, useDocSignatures } from '../../components/signature'
+import { NursingNotesCard } from '../../components/NursingNotes'
 import { DOC_TYPES, REGIMES, PRIORITIES, TRANSFER_TYPES, CONDITIONS, SEX } from './transfer'
+import { pl } from '../../utils/format'
 
 
 // IIPS-024 · Insumos gastados de la dotación de la ambulancia (se descuentan del stock de esa móvil).
@@ -38,7 +40,7 @@ const TripSupplies = ({ t, onChange, toast }) => {
       ) : <p style={{ margin: 0, color: 'var(--muted)' }}>Sin insumos registrados.</p>}
       {stock.canEdit && stock.warehouse && (
         <div className="no-print" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) 90px minmax(0, 1.4fr) auto', gap: 8, marginTop: 10, alignItems: 'end' }}>
-          <div className="field"><label>Insumo</label><select value={f.itemId} onChange={(e) => setF({ ...f, itemId: e.target.value })}><option value="">Selecciona…</option>{stock.lines.filter((l) => !l.expired).map((l) => <option key={l.id} value={l.id}>{l.name}{l.lot ? ` · lote ${l.lot}` : ''} · hay {l.stock}</option>)}</select></div>
+          <div className="field"><label>Insumo</label><select value={f.itemId} onChange={(e) => setF({ ...f, itemId: e.target.value })}><option value="">Selecciona…</option>{Object.entries(stock.lines.filter((l) => !l.expired).reduce((g, l) => { (g[l.compartment || 'Otros'] = g[l.compartment || 'Otros'] || []).push(l); return g }, {})).map(([c, ls]) => <optgroup key={c} label={c}>{ls.map((l) => <option key={l.id} value={l.id}>{l.name}{l.lot ? ` · lote ${l.lot}` : ''} · hay {l.stock}</option>)}</optgroup>)}</select></div>
           <div className="field"><label>Cantidad</label><input type="number" min="0" step="any" value={f.quantity} onChange={(e) => setF({ ...f, quantity: e.target.value })} /></div>
           <div className="field"><label>Observación</label><input value={f.observation} onChange={(e) => setF({ ...f, observation: e.target.value })} placeholder="Opcional" /></div>
           <button type="button" className="btn btn-primary" onClick={add} disabled={saving}>{saving ? <Spinner /> : 'Registrar'}</button>
@@ -54,6 +56,7 @@ const TripDetail = () => {
   const navigate = useNavigate()
   const { user } = useAuth()
   const dirs = useDirections()
+  const [editArea, setEditArea] = useState(null)
   const { logo, settings } = useSettings()
   const [toast, toastNode] = useToast()
   const [t, setT] = useState(null)
@@ -76,6 +79,7 @@ const TripDetail = () => {
 
   const open = t.status === 'abierto'
   const canDelete = open || user.role === 'administrador'
+  const canArea = user.role === 'administrador' || t.driver?.id === user.id
   const printedAt = new Intl.DateTimeFormat('es-CO', { dateStyle: 'long', timeStyle: 'short', timeZone: 'America/Bogota' }).format(new Date())
 
   return (
@@ -110,6 +114,16 @@ const TripDetail = () => {
 
         <div className="cy-patient-band ev-band">
           <div><span className="cy-field-label">Actividad / servicio</span><strong className="cy-patient-name">{t.activity}</strong>{t.event && <span className="ev-sub">Servicio {t.event.code}</span>}</div>
+          {(t.areaProject || canArea) && <div><span className="cy-field-label">Área o proyecto</span>
+            {editArea !== null ? (
+              <span className="no-print" style={{ display: 'flex', gap: 6, marginTop: 4 }}>
+                <input list="trip-area-list" value={editArea} onChange={(e) => setEditArea(e.target.value)} maxLength={120} autoFocus style={{ minWidth: 0 }} />
+                <datalist id="trip-area-list">{['Gestión del riesgo', 'IPS', 'Traslado asistencial', 'Educación', 'Administrativo', 'Talento humano', 'Logística'].map((a) => <option key={a} value={a} />)}</datalist>
+                <button type="button" className="btn btn-primary btn-sm" onClick={async () => { try { const { data } = await api.put(`/vehiculos-reportes/${t.id}/area`, { areaProject: editArea }); setT(data); setEditArea(null); toast('Área o proyecto guardado') } catch (e) { toast(errorMessage(e), 'bad') } }}>Guardar</button>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditArea(null)}>Cancelar</button>
+              </span>
+            ) : <strong>{t.areaProject || <span className="no-print" style={{ color: 'var(--muted)', fontWeight: 400 }}>Sin asignar</span>} {canArea && <button type="button" className="btn btn-ghost btn-sm no-print" onClick={() => setEditArea(t.areaProject || '')}>{t.areaProject ? 'Cambiar' : 'Asignar'}</button>}</strong>}
+          </div>}
           <div><span className="cy-field-label">Vehículo</span><strong>Móvil {t.vehicle.movil} · {t.vehicle.plate}</strong><span className="ev-sub">{t.vehicle.vehicleType} {t.vehicle.brand} {t.vehicle.line}</span></div>
           <div><span className="cy-field-label">Conductor</span><strong>{t.driver.name}</strong><span className="ev-sub">CC {t.driver.identification}</span></div>
         </div>
@@ -124,7 +138,7 @@ const TripDetail = () => {
                 <F l="Paciente" v={x.patientName} wide />
                 <F l="Identificación" v={`${x.documentType} ${x.document}`} />
                 <F l="Tipo de documento" v={DOC_TYPES[x.documentType]} />
-                <F l="Sexo · edad" v={[SEX[x.sex], x.ageYears != null && `${x.ageYears} años`].filter(Boolean).join(' · ')} />
+                <F l="Sexo · edad" v={[SEX[x.sex], x.ageYears != null && `${pl(x.ageYears, 'año', 'años')}`].filter(Boolean).join(' · ')} />
                 <F l="Teléfono" v={x.phone} />
                 <F l="EPS / aseguradora" v={x.eps} />
                 <F l="Régimen" v={REGIMES[x.regime]} />
@@ -182,7 +196,7 @@ const TripDetail = () => {
 
         <section className="cy-signatures" style={{ gridTemplateColumns: '1fr 1fr' }}>
           <SignBlock doc={doc} slot="conductor" label="Conductor" name={t.driver.name} canSign={t.driver.id === user.id} />
-          <SignBlock doc={doc} slot="reviso" label="Revisó · Dirección de Socorro y Operaciones" canSign={user.role === 'administrador' || dirs.directs('socorro_operaciones')} />
+          <SignBlock doc={doc} slot="reviso" label="Revisó · Dirección de Gestión del riesgo y Operaciones" canSign={user.role === 'administrador' || dirs.directs('socorro_operaciones')} />
         </section>
 
         <footer className="cy-sheet-footer">
@@ -190,6 +204,7 @@ const TripDetail = () => {
           <span>Impreso el {printedAt}</span>
         </footer>
       </article>
+      {t.transfer && <div className="no-print" style={{ maxWidth: '216mm', margin: '16px auto 0' }}><NursingNotesCard kind="traslado" sourceId={t.id} /></div>}
 
       {modal === 'close' && <CloseTripModal trip={t} onClose={() => setModal(null)} onClosed={(d) => { setT(d); setModal(null); toast('Actividad cerrada. Km actualizado en la móvil.') }} />}
       {modal === 'delete' && (

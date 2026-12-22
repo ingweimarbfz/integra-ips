@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { MdVerified, MdCancel, MdSearch } from 'react-icons/md'
 import api, { errorMessage } from '../../api/client'
 import { Spinner } from '../../components/ui'
+import { pl } from '../../utils/format'
 
 const longDate = (iso) => new Intl.DateTimeFormat('es-CO', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${String(iso).slice(0, 10)}T12:00:00Z`))
 
@@ -35,7 +36,7 @@ const VerifyCertificate = () => {
               <b>{d.valid ? 'Certificado válido' : 'Certificado anulado'}</b><br />
               {d.title} · {d.number}<br />
               {d.student} ({d.document})<br />
-              Programa: {d.program} · {d.hours} horas<br />
+              Programa: {d.program} · {pl(d.hours, 'hora', 'horas')}<br />
               {d.institution} · expedido el {longDate(d.issuedAt)}
             </div>
           </div>

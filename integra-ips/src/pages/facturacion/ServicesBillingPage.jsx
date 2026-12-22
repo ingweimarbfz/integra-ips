@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { tipoDocumento } from '../../utils/dataGeneral'
 import { PageHead, Card, Modal, Empty, Spinner, useToast } from '../../components/ui'
-import { formatMoney } from '../../utils/format'
+import { formatMoney, pl } from '../../utils/format'
 import './facturacion.css'
 import { PhoneInput, EmailInput, DocInput, NitInput } from '../../components/inputs'
 
@@ -135,7 +135,7 @@ const InvoiceForm = ({ charge, catalog, eps, discounts, onClose, onSaved }) => {
               <input value={f.names} onChange={set('names')} placeholder={`Nombres${f.payerType === 'paciente' ? ' *' : ''}`} aria-label="Nombres" />
               <input value={f.surnames} onChange={set('surnames')} placeholder="Apellidos" aria-label="Apellidos" />
             </div>
-            {f.payerType !== 'paciente' && svc?.form && <span className="hint">Si lo dejas en blanco, la factura queda con {f.items.reduce((a, i) => a + i.quantity, 0) || 'N'} cupo(s): cada paciente se define al llenar {svc.form.label}, buscando por el N° de factura o el documento de quien paga.</span>}
+            {f.payerType !== 'paciente' && svc?.form && <span className="hint">Si lo dejas en blanco, la factura queda con {pl(f.items.reduce((a, i) => a + i.quantity, 0) || 'N', 'cupo', 'cupos')}: cada paciente se define al llenar {svc.form.label}, buscando por el N° de factura o el documento de quien paga.</span>}
           </div>
         )}
         <div className="field"><label>Ítems del tarifario <span className="req">*</span></label><ItemsPicker tariffs={tariffs} value={f.items} onChange={(items) => setF({ ...f, items })} /></div>

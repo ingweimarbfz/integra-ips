@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react'
 import { useSettings } from '../context/SettingsContext'
-import { formatDate, formatMoney, orDash } from '../utils/format'
+import { formatDate, formatMoney, orDash, pl } from '../utils/format'
 import './cytology.css'
 import { useAuth } from '../context/AuthContext'
 import { SignBlock, useDocSignatures } from './signature'
@@ -74,7 +74,7 @@ const CytologyDetail = ({ data: c, onBack }) => {
           </div>
           <div>
             <span className="cy-field-label">Edad</span>
-            <strong>{c.edad != null ? `${c.edad} años` : '—'}</strong>
+            <strong>{c.edad != null ? `${pl(c.edad, 'año', 'años')}` : '—'}</strong>
           </div>
         </div>
 

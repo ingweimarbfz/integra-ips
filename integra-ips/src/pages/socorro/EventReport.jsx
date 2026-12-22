@@ -4,6 +4,7 @@ import { fmtDate, fmtTime, duration, qty, STATE_LABELS, CATEGORY_LABELS, STATE_T
 import '../../components/cytology.css'
 import { useAuth } from '../../context/AuthContext'
 import { SignBlock, SignCell, useDocSignatures } from '../../components/signature'
+import { pl } from '../../utils/format'
 
 const Meta = ({ label, value }) => <div><dt>{label}</dt><dd>{value || '—'}</dd></div>
 
@@ -31,7 +32,7 @@ const EventReport = ({ event: e, onBack }) => {
         <header className="cy-sheet-header">
           <img src={logo} alt={settings.ipsName} className="cy-logo" />
           <div className="cy-sheet-heading">
-            <p className="cy-kicker">Operaciones Generales · {e.area === 'educacion' ? 'Educación' : 'Socorro'}</p>
+            <p className="cy-kicker">Operaciones Generales · {e.area === 'educacion' ? 'Educación' : 'Gestión del riesgo'}</p>
             <h2>Reporte de evento / emergencia</h2>
             <p className="ev-formats">Salida de personal (CRCSC-GSO-F002) · Control de salida y entrega de materiales (CRCSC-GSO-F003)</p>
           </div>
@@ -53,7 +54,7 @@ const EventReport = ({ event: e, onBack }) => {
             <div className="cy-field"><span className="cy-field-label">Hora de inicio</span><span className="cy-field-value">{fmtTime(e.startedAt)}</span></div>
             <div className="cy-field"><span className="cy-field-label">Hora de terminación</span><span className="cy-field-value">{e.endedAt ? fmtTime(e.endedAt) : 'En curso'}</span></div>
             <div className="cy-field"><span className="cy-field-label">Duración</span><span className="cy-field-value">{duration(e.startedAt, e.endedAt)}</span></div>
-            <div className="cy-field"><span className="cy-field-label">Personal</span><span className="cy-field-value">{e.personnel.length} personas</span></div>
+            <div className="cy-field"><span className="cy-field-label">Personal</span><span className="cy-field-value">{pl(e.personnel.length, 'persona', 'personas')}</span></div>
           </div>
         </section>
 
@@ -114,11 +115,11 @@ const EventReport = ({ event: e, onBack }) => {
 
         <section className="cy-signatures" style={{ gridTemplateColumns: '1fr 1fr' }}>
           <SignBlock doc={doc} slot="coordinador" label="Coordinador · Entrega / recibe" name={e.coordinator.fullName} canSign={e.coordinator.document === user.identification} />
-          <SignBlock doc={doc} slot="direccion" label="Dirección de Socorro y Operaciones" canSign={['administrador', 'empleado'].includes(user.role)} />
+          <SignBlock doc={doc} slot="direccion" label="Dirección de Gestión del riesgo y Operaciones" canSign={['administrador', 'empleado'].includes(user.role)} />
         </section>
 
         <footer className="cy-sheet-footer">
-          <span>{settings.ipsName} · Gestión de Socorro y Operaciones</span>
+          <span>{settings.ipsName} · Gestión del riesgo y Operaciones</span>
           <span>Impreso el {printedAt}</span>
         </footer>
       </article>

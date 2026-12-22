@@ -6,6 +6,7 @@ import { PageHead, Card, Empty, Spinner } from '../components/ui'
 import { VacationCard, MyVacationRequests } from './talento/Vacations'
 import { fmt, Percent } from './talento/common'
 import { useAlerts } from '../context/AlertsContext'
+import { pl } from '../utils/format'
 
 // IIPS-026 · Mi hoja de vida: el panel de cada usuario con lo de su hoja de vida (requisitos, soportes
 // que faltan o vencen, contrato y vacaciones) y sus pendientes (documentos por firmar y avisos).
@@ -35,7 +36,7 @@ const MyCvPage = () => {
             <div style={{ display: 'flex', gap: 18, alignItems: 'center', flexWrap: 'wrap' }}>
               <Percent value={s.compliance.percent} />
               <div className="stack" style={{ gap: 4 }}>
-                <span>{s.compliance.ok} de {s.compliance.mandatory} requisitos obligatorios al día</span>
+                <span>{s.compliance.ok} de {pl(s.compliance.mandatory, 'requisito', 'requisitos')} obligatorios al día</span>
                 {s.compliance.missing > 0 && <span style={{ color: 'var(--bad)' }}>Te faltan {s.compliance.missing} soporte{s.compliance.missing === 1 ? '' : 's'}</span>}
                 {s.compliance.expired > 0 && <span style={{ color: 'var(--bad)' }}>{s.compliance.expired} vencido{s.compliance.expired === 1 ? '' : 's'}</span>}
                 <span><MdWork style={{ verticalAlign: '-2px' }} /> {s.contract ? `${s.contract.contractTypeLabel}${s.contract.endDate ? ` · hasta ${fmt(s.contract.endDate)}` : ''}` : 'Sin contrato registrado'}</span>

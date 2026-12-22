@@ -9,7 +9,7 @@ import { PersonLookup, StatusBadge, fmtDateTime, duration } from './common'
 import ManualDateTime, { toLocalInput } from '../../components/ManualDateTime'
 
 export const AREA_INFO = {
-  socorro: { title: 'Eventos y emergencias', subtitle: 'Socorro: salida de personal y control de materiales por evento (formatos GSO-F002 y GSO-F003)', newLabel: 'Nuevo evento', modal: 'Nuevo evento o emergencia', name: 'Evento / emergencia', placeholder: 'Ej. Concierto en el Parque de la Leyenda', base: '/socorro/eventos', noun: 'eventos' },
+  socorro: { title: 'Eventos y emergencias', subtitle: 'Gestión del riesgo: salida de personal y control de materiales por evento (formatos GSO-F002 y GSO-F003)', newLabel: 'Nuevo evento', modal: 'Nuevo evento o emergencia', name: 'Evento / emergencia', placeholder: 'Ej. Concierto en el Parque de la Leyenda', base: '/socorro/eventos', noun: 'eventos' },
   educacion: { title: 'Actividades de educación', subtitle: 'Educación: capacitaciones, talleres y jornadas; personal, materiales e insumos entregados por actividad', newLabel: 'Nueva actividad', modal: 'Nueva actividad de educación', name: 'Actividad', placeholder: 'Ej. Taller de primeros auxilios en el colegio', base: '/socorro/educacion', noun: 'actividades' }
 }
 export const eventPath = (e) => `${AREA_INFO[e.area || 'socorro'].base}/${e.id}`

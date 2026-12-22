@@ -4,6 +4,7 @@ import { MdBeachAccess, MdAdd, MdDelete, MdErrorOutline, MdSave, MdInfoOutline, 
 import api, { errorMessage } from '../../api/client'
 import { PageHead, Card, Modal, Empty, Spinner, useToast } from '../../components/ui'
 import { fmt, thBase, thScope, THSCOPE_LABEL } from './common'
+import { pl } from '../../utils/format'
 
 // IIPS-026 · Vacaciones según el Código Sustantivo del Trabajo (art. 186 y ss.):
 // 15 días hábiles consecutivos por cada año de servicio, proporcionales al tiempo trabajado,
@@ -61,7 +62,7 @@ export const VacationCard = ({ staffId, initial, readOnly }) => {
         <>
           <div className="grid grid-2" style={{ gap: 10 }}>
             <div><span className="label">Saldo disponible</span><div style={{ fontSize: 22, fontWeight: 700, color: v.balance >= 30 ? 'var(--bad)' : v.balance >= 15 ? 'var(--warn)' : 'var(--ink)' }}>{days(v.balance)} hábiles</div></div>
-            <div><span className="label">Próximo periodo</span><div>{fmt(v.nextPeriodDate)} <small style={{ color: 'var(--muted)' }}>({v.daysToNextPeriod} días)</small></div></div>
+            <div><span className="label">Próximo periodo</span><div>{fmt(v.nextPeriodDate)} <small style={{ color: 'var(--muted)' }}>({pl(v.daysToNextPeriod, 'día', 'días')})</small></div></div>
             <div><span className="label">Causados</span><div>{days(v.accrued)} · desde {fmt(v.since)}</div></div>
             <div><span className="label">Disfrutados o compensados</span><div>{days(v.taken)}</div></div>
           </div>

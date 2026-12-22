@@ -5,7 +5,7 @@ import api, { errorMessage } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import { canSee, ROUTE_ROLES } from '../../utils/permissions'
 import { PageHead, Card, Spinner, Empty } from '../../components/ui'
-import { formatDate, formatMoney } from '../../utils/format'
+import { formatDate, formatMoney, pl } from '../../utils/format'
 import { StatusBadge } from './common'
 import EduCharts from './EduCharts'
 
@@ -87,7 +87,7 @@ const EduDashboard = () => {
                     {d.registrationAlerts.map((p) => (
                       <Link key={p.id} to={`/educacion/programas/${p.id}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', color: 'inherit', textDecoration: 'none' }}>
                         <span style={{ fontSize: 13.5 }}><b>{p.name}</b><br /><span style={{ color: 'var(--muted)', fontSize: 12 }}>{p.expires ? `Vence ${formatDate(p.expires)}` : 'Sin número ni vencimiento de registro'}</span></span>
-                        <StatusBadge status={p.state} label={p.state === 'por_vencer' ? `${p.days} días` : undefined} />
+                        <StatusBadge status={p.state} label={p.state === 'por_vencer' ? `${pl(p.days, 'día', 'días')}` : undefined} />
                       </Link>
                     ))}
                   </div>
