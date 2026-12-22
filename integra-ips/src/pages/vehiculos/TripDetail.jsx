@@ -56,6 +56,7 @@ const TripDetail = () => {
   const navigate = useNavigate()
   const { user } = useAuth()
   const dirs = useDirections()
+  const [editArea, setEditArea] = useState(null)
   const { logo, settings } = useSettings()
   const [toast, toastNode] = useToast()
   const [t, setT] = useState(null)
@@ -78,6 +79,7 @@ const TripDetail = () => {
 
   const open = t.status === 'abierto'
   const canDelete = open || user.role === 'administrador'
+  const canArea = user.role === 'administrador' || t.driver?.id === user.id
   const printedAt = new Intl.DateTimeFormat('es-CO', { dateStyle: 'long', timeStyle: 'short', timeZone: 'America/Bogota' }).format(new Date())
 
   return (
@@ -112,7 +114,16 @@ const TripDetail = () => {
 
         <div className="cy-patient-band ev-band">
           <div><span className="cy-field-label">Actividad / servicio</span><strong className="cy-patient-name">{t.activity}</strong>{t.event && <span className="ev-sub">Servicio {t.event.code}</span>}</div>
-          {t.areaProject && <div><span className="cy-field-label">Área o proyecto</span><strong>{t.areaProject}</strong></div>}
+          {(t.areaProject || canArea) && <div><span className="cy-field-label">Área o proyecto</span>
+            {editArea !== null ? (
+              <span className="no-print" style={{ display: 'flex', gap: 6, marginTop: 4 }}>
+                <input list="trip-area-list" value={editArea} onChange={(e) => setEditArea(e.target.value)} maxLength={120} autoFocus style={{ minWidth: 0 }} />
+                <datalist id="trip-area-list">{['Gestión del riesgo', 'IPS', 'Traslado asistencial', 'Educación', 'Administrativo', 'Talento humano', 'Logística'].map((a) => <option key={a} value={a} />)}</datalist>
+                <button type="button" className="btn btn-primary btn-sm" onClick={async () => { try { const { data } = await api.put(`/vehiculos-reportes/${t.id}/area`, { areaProject: editArea }); setT(data); setEditArea(null); toast('Área o proyecto guardado') } catch (e) { toast(errorMessage(e), 'bad') } }}>Guardar</button>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditArea(null)}>Cancelar</button>
+              </span>
+            ) : <strong>{t.areaProject || <span className="no-print" style={{ color: 'var(--muted)', fontWeight: 400 }}>Sin asignar</span>} {canArea && <button type="button" className="btn btn-ghost btn-sm no-print" onClick={() => setEditArea(t.areaProject || '')}>{t.areaProject ? 'Cambiar' : 'Asignar'}</button>}</strong>}
+          </div>}
           <div><span className="cy-field-label">Vehículo</span><strong>Móvil {t.vehicle.movil} · {t.vehicle.plate}</strong><span className="ev-sub">{t.vehicle.vehicleType} {t.vehicle.brand} {t.vehicle.line}</span></div>
           <div><span className="cy-field-label">Conductor</span><strong>{t.driver.name}</strong><span className="ev-sub">CC {t.driver.identification}</span></div>
         </div>
