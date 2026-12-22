@@ -35,6 +35,8 @@ const FleetDashboard = () => {
   const [error, setError] = useState('')
   const [pre, setPre] = useState(null)
   const driver = user.role === 'conductor'
+  const [mine, setMine] = useState(null)
+  useEffect(() => { if (driver) api.get('/vehiculos/mis-servicios', { noCache: true }).then(({ data }) => setMine(data)).catch(() => {}) }, [driver])
   const fleetLinks = user.role !== 'invitado'
 
   useEffect(() => {
@@ -53,6 +55,20 @@ const FleetDashboard = () => {
         <MonthPicker value={month} max={currentMonth()} onChange={setMonth} />
         {driver && <Link to="/socorro/vehiculos/reportes" className="btn btn-primary"><MdAdd /> Reporte diario</Link>}
       </PageHead>
+      {driver && mine && (mine.services.length > 0 || mine.open.length > 0) && (
+        <div style={{ marginBottom: 18 }}><Card title="Tus servicios asignados" subtitle="Registra la salida del vehículo cuando vayas a salir">
+          <ul className="list">
+            {mine.services.map((s) => (
+              <li key={`s${s.eventId}`}><div className="grow"><strong>{s.name} · {s.code}</strong><span>{s.place || '—'} · en curso desde {fmtDateTime(s.startedAt)}</span></div>
+                <Link className="btn btn-primary btn-sm" to={`/socorro/vehiculos/reportes?evento=${s.eventId}`}><MdAdd /> Registrar salida</Link></li>
+            ))}
+            {mine.open.map((t) => (
+              <li key={`t${t.id}`}><div className="grow"><strong>{t.code} · Móvil {t.movil}</strong><span>Actividad abierta: {t.activity}</span></div>
+                <Link className="btn btn-outline btn-sm" to={`/socorro/vehiculos/reportes/${t.id}`}>Ver y cerrar</Link></li>
+            ))}
+          </ul>
+        </Card></div>
+      )}
       <div style={{ marginBottom: 18 }}><PendingSignatures /></div>
 
       {error && <div className="alert bad" style={{ marginBottom: 18 }}><MdErrorOutline /><span>{error}</span></div>}

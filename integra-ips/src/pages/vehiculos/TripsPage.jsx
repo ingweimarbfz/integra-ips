@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { MdAdd, MdSearch, MdAssignment, MdErrorOutline, MdFlag, MdArrowForward, MdPlayArrow, MdAccessTime } from 'react-icons/md'
 import api, { errorMessage } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
@@ -12,13 +12,13 @@ import { TransferFields, EMPTY_TRANSFER, missingTransfer, CrewFields, crewPayloa
 // ---------------------------------------------------------------- Iniciar actividad
 // El conductor abre su reporte diario; el administrador también puede abrirlo indicando el conductor.
 // transferOnly: desde Traslado asistencial, para crear directamente un traslado TAB/TAM.
-export const NewTripModal = ({ onClose, transferOnly = false, plannedInitial }) => {
+export const NewTripModal = ({ onClose, transferOnly = false, plannedInitial, eventInitial }) => {
   const { user } = useAuth()
   const admin = user.role === 'administrador'
   const navigate = useNavigate()
   const [vehicle, setVehicle] = useState(null)
   const [acts, setActs] = useState([])
-  const [f, setF] = useState({ mode: transferOnly ? 'nueva' : 'previa', eventId: '', activity: '', observation: '', startedAt: '', areaProject: '' })
+  const [f, setF] = useState({ mode: transferOnly ? 'nueva' : 'previa', eventId: eventInitial ? String(eventInitial) : '', activity: '', observation: '', startedAt: '', areaProject: '' })
   // IIPS-025: conductor (si abre el administrador), tripulación y evento programado de origen.
   const [driver, setDriver] = useState(null)
   const [crew, setCrew] = useState({ auxiliar: null, medico: null })
@@ -218,7 +218,10 @@ const TripsPage = () => {
   const [vehicles, setVehicles] = useState([])
   const [drivers, setDrivers] = useState([])
   const [error, setError] = useState('')
-  const [creating, setCreating] = useState(false)
+  const [params, setParams] = useSearchParams()
+  // IIPS-040 · Desde el aviso o el panel del conductor: abre la salida con el servicio asignado ya elegido.
+  const [creating, setCreating] = useState(() => Boolean(params.get('evento')))
+  const eventInitial = params.get('evento')
   const [closing, setClosing] = useState(null)
 
   const load = useCallback(async (f) => {
@@ -301,7 +304,7 @@ const TripsPage = () => {
           </div>
         )}
       </Card>
-      {creating && <NewTripModal onClose={() => setCreating(false)} />}
+      {creating && <NewTripModal eventInitial={eventInitial} onClose={() => { setCreating(false); if (eventInitial) setParams({}) }} />}
       {closing && <CloseTripModal trip={closing} onClose={() => setClosing(null)} onClosed={() => { setClosing(null); load(filters) }} />}
     </>
   )
