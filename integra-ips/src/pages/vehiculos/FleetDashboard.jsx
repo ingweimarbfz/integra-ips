@@ -31,6 +31,10 @@ const FleetDashboard = () => {
   const { user } = useAuth()
   const { settings } = useSettings()
   const [month, setMonth] = useState(currentMonth)
+  // IIPS-041 · Filtro por área o proyecto.
+  const [area, setArea] = useState('')
+  const [areas, setAreas] = useState([])
+  useEffect(() => { api.get('/vehiculos-areas-proyecto').then(({ data }) => setAreas(data)).catch(() => {}) }, [])
   const [d, setD] = useState(null)
   const [error, setError] = useState('')
   const [pre, setPre] = useState(null)
@@ -42,16 +46,17 @@ const FleetDashboard = () => {
   useEffect(() => {
     let alive = true
     setError('')
-    api.get('/vehiculos-dashboard', { params: { mes: month } }).then(({ data }) => alive && setD(data)).catch((e) => alive && setError(errorMessage(e)))
+    api.get('/vehiculos-dashboard', { params: { mes: month, area: area || undefined } }).then(({ data }) => alive && setD(data)).catch((e) => alive && setError(errorMessage(e)))
     api.get('/vehiculos-preoperacional-resumen').then(({ data }) => alive && setPre(data)).catch(() => {})
     return () => { alive = false }
-  }, [month])
+  }, [month, area])
 
   const VLink = ({ id, children }) => (fleetLinks ? <Link to={`/socorro/vehiculos/flota/${id}`}>{children}</Link> : children)
 
   return (
     <>
       <PageHead title={driver ? `Hola, ${user.name.split(' ')[0]}` : 'Flota vehicular'} subtitle={`Resumen de ${monthLabel(month)}: kilometraje, combustible, mantenimiento y alertas.`}>
+        <select value={area} onChange={(e) => setArea(e.target.value)} aria-label="Área o proyecto" style={{ width: 'auto', minWidth: 200 }}><option value="">Todas las áreas o proyectos</option>{areas.map((a) => <option key={a} value={a}>{a}</option>)}<option value="sin_area">Sin área o proyecto</option></select>
         <MonthPicker value={month} max={currentMonth()} onChange={setMonth} />
         {driver && <Link to="/socorro/vehiculos/reportes" className="btn btn-primary"><MdAdd /> Reporte diario</Link>}
       </PageHead>
@@ -199,6 +204,22 @@ const FleetDashboard = () => {
               </Card>
             </div>
 
+            {d.byArea?.length > 0 && (
+              <div className="span-3">
+                <Card flush title="Recursos por área o proyecto" subtitle={`${monthLabel(month)} · salidas, km, combustible y horas de uso de los vehículos`}>
+                  <div className="table-wrap"><table className="table">
+                    <thead><tr><th>Área o proyecto</th><th className="num">Salidas</th><th className="num">Vehículos</th><th className="num">Km</th><th className="num">Combustible</th><th className="num">Horas</th><th>Participación (km)</th></tr></thead>
+                    <tbody>{d.byArea.map((r) => { const totalKm = Math.max(1, d.byArea.reduce((a, x) => a + x.km, 0)); return (
+                      <tr key={r.key} style={{ cursor: 'pointer', background: area && (area === r.key || area.toLowerCase() === r.area.toLowerCase()) ? 'var(--brand-50)' : undefined }} onClick={() => setArea(area === r.key ? '' : r.key)}>
+                        <td><strong style={{ color: 'var(--ink)' }}>{r.area}</strong></td><td className="num">{r.trips}</td><td className="num">{r.vehicles}</td><td className="num">{km(r.km)}</td><td className="num">{money(r.fuel)}</td><td className="num">{r.hours.toLocaleString('es-CO')}</td>
+                        <td style={{ minWidth: 140 }}><div className="progress"><span style={{ width: `${(r.km / totalKm) * 100}%` }} /></div></td>
+                      </tr>
+                    ) })}</tbody>
+                  </table></div>
+                  <p className="hint" style={{ margin: '8px 16px 12px' }}>Toca un área para filtrar el tablero. El mantenimiento se cuenta por vehículo, no por área.</p>
+                </Card>
+              </div>
+            )}
             {d.recentTrips.length > 0 && (
               <div className="span-3">
                 <Card title={driver ? 'Mis últimos reportes' : 'Últimos reportes diarios'} flush actions={<Link to="/socorro/vehiculos/reportes" className="btn btn-ghost btn-sm">Ver todos <MdArrowForward /></Link>}>
