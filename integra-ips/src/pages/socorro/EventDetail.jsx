@@ -12,6 +12,7 @@ import {
 } from './common'
 import EventReport from './EventReport'
 import ManualDateTime, { toLocalInput } from '../../components/ManualDateTime'
+import { NursingNotesCard } from '../../components/NursingNotes'
 
 // ---------------------------------------------------------------- Finalizar servicio
 const FinishModal = ({ event, onClose, onDone }) => {
@@ -265,7 +266,7 @@ const EventDetail = () => {
               <span className="badge navy">{event.code}</span><StatusBadge status={event.status} />
               {event.status === 'finalizado' && event.materialsComplete === false && <span className="badge bad">Materiales incompletos</span>}
             </div>
-            <h1 style={{ fontSize: 22 }}>{event.name} <span className={`badge ${event.area === 'educacion' ? 'info' : 'brand'}`} style={{ verticalAlign: 4 }}>{event.area === 'educacion' ? 'Educación' : 'Socorro'}</span></h1>
+            <h1 style={{ fontSize: 22 }}>{event.name} <span className={`badge ${event.area === 'educacion' ? 'info' : 'brand'}`} style={{ verticalAlign: 4 }}>{event.area === 'educacion' ? 'Educación' : 'Gestión del riesgo'}</span></h1>
             {event.siteName && <span className="site-chip" style={{ marginTop: 6 }}>📍 {event.siteName}</span>}
           </div>
           <div className="page-actions">
@@ -417,6 +418,7 @@ const EventDetail = () => {
         </Card>
       </div>
 
+      {event.area !== 'educacion' && <div style={{ marginTop: 16 }}><NursingNotesCard kind="evento" sourceId={event.id} /></div>}
       {modal === 'finish' && <FinishModal event={event} onClose={() => setModal(null)} onDone={(d) => { setEvent(d); setObs(d.generalObservation || ''); setModal(null); refreshInventory(); toast('Servicio finalizado. Hora de terminación registrada.') }} />}
       {modal?.material && <MaterialModal event={event} material={modal.material} onClose={() => setModal(null)} onSaved={(d) => { setEvent(d); setModal(null); refreshInventory(); toast('Material actualizado') }} />}
       {modal === 'edit' && (

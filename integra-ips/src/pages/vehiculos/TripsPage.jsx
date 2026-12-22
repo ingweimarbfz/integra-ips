@@ -18,7 +18,7 @@ export const NewTripModal = ({ onClose, transferOnly = false, plannedInitial }) 
   const navigate = useNavigate()
   const [vehicle, setVehicle] = useState(null)
   const [acts, setActs] = useState([])
-  const [f, setF] = useState({ mode: transferOnly ? 'nueva' : 'previa', eventId: '', activity: '', observation: '', startedAt: '' })
+  const [f, setF] = useState({ mode: transferOnly ? 'nueva' : 'previa', eventId: '', activity: '', observation: '', startedAt: '', areaProject: '' })
   // IIPS-025: conductor (si abre el administrador), tripulación y evento programado de origen.
   const [driver, setDriver] = useState(null)
   const [crew, setCrew] = useState({ auxiliar: null, medico: null })
@@ -64,7 +64,7 @@ export const NewTripModal = ({ onClose, transferOnly = false, plannedInitial }) 
     setSaving(true)
     try {
       const { data } = await api.post('/vehiculos-reportes', {
-        vehicleId: vehicle.id, observation: f.observation, startedAt: f.startedAt || undefined,
+        vehicleId: vehicle.id, observation: f.observation, areaProject: f.areaProject, startedAt: f.startedAt || undefined,
         eventId: f.mode === 'previa' ? f.eventId : undefined, activity: f.mode === 'nueva' ? f.activity : undefined,
         transfer: transferOn ? transfer : undefined,
         crew: transferOn || f.mode === 'previa' ? crewPayload(crew) : [], driverId: admin ? driver?.id : undefined, plannedId: plannedId || undefined
@@ -82,6 +82,9 @@ export const NewTripModal = ({ onClose, transferOnly = false, plannedInitial }) 
           <div className="grid grid-2" style={{ gap: 12 }}>
             <div className="field"><label>Placa</label><input value={vehicle.plate} readOnly /></div>
             <div className="field"><label>Km de salida</label><input value={km(vehicle.currentKm)} readOnly /><span className="hint">Se toma del último km reportado</span></div>
+            <div className="field span-all" style={{ gridColumn: '1 / -1' }}><label>Área o proyecto</label><input list="area-project-list" value={f.areaProject} onChange={(e) => setF({ ...f, areaProject: e.target.value })} maxLength={120} placeholder="Ej. Gestión del riesgo, IPS, Proyecto Agua Segura…" />
+              <datalist id="area-project-list">{['Gestión del riesgo', 'IPS', 'Traslado asistencial', 'Educación', 'Administrativo', 'Talento humano', 'Logística'].map((a) => <option key={a} value={a} />)}</datalist>
+              <span className="hint">A qué área o proyecto se carga esta salida del vehículo.</span></div>
           </div>
         )}
         {admin ? <UserPicker label="Conductor" required rol="conductor" value={driver} onChange={setDriver} /> : (

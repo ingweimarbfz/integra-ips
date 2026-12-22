@@ -49,7 +49,7 @@ const SocorroDashboard = () => {
 
   return (
     <>
-      <PageHead title="Operaciones Generales" subtitle={`Resumen de ${monthLabel(month)}: Socorro, Educación, personal e inventario de la bodega.`}>
+      <PageHead title="Operaciones Generales" subtitle={`Resumen de ${monthLabel(month)}: Gestión del riesgo, Educación, personal e inventario de la bodega.`}>
         <MonthPicker value={month} max={currentMonth()} onChange={setMonth} />
         {staff && <Link to="/socorro/educacion" className="btn btn-outline"><MdAdd /> Actividad de educación</Link>}
         {staff && <Link to="/socorro/eventos" className="btn btn-primary"><MdAdd /> Nuevo evento</Link>}
@@ -83,7 +83,7 @@ const SocorroDashboard = () => {
           )}
           <div className="grid grid-kpi">
             <Kpi label="Eventos en curso" value={data.kpis.openEvents} icon={<MdEmergency />} tone={data.kpis.openEvents ? 'warn' : 'ok'} foot={data.kpis.openEvents ? 'Servicios activos ahora' : 'Ningún servicio activo'} />
-            <Kpi label="Actividades del mes" value={data.kpis.monthEvents} icon={<MdEventAvailable />} tone="navy" foot={`Socorro ${data.kpis.monthSocorro ?? 0} · Educación ${data.kpis.monthEducacion ?? 0}`} />
+            <Kpi label="Actividades del mes" value={data.kpis.monthEvents} icon={<MdEventAvailable />} tone="navy" foot={`Gestión del riesgo ${data.kpis.monthSocorro ?? 0} · Educación ${data.kpis.monthEducacion ?? 0}`} />
             <Kpi label="Horas de servicio" value={data.kpis.serviceHours} unit="h" icon={<MdTimer />} tone="ok" foot="Eventos finalizados del mes" />
             <Kpi label="Voluntarios en servicio" value={data.kpis.volunteersInMonth} icon={<MdPeople />} tone="navy" foot={`De ${data.kpis.activeVolunteers} personas activas registradas`} />
             <Kpi label="Stock bajo" value={data.kpis.lowStock} icon={<MdInventory2 />} tone={data.kpis.lowStock ? '' : 'ok'} foot={`De ${data.kpis.totalItems} elementos en inventario`} />
@@ -167,7 +167,7 @@ const SocorroDashboard = () => {
                     <tbody>
                       {data.recentEvents.map((e) => (
                         <tr key={e.id}>
-                          <td><strong style={{ color: 'var(--ink)' }}><EventLink ev={e}>{e.name}</EventLink></strong><div style={{ fontSize: 12, color: 'var(--muted)' }}><span className={`badge ${e.area === 'educacion' ? 'info' : 'brand'}`} style={{ fontSize: 10.5, padding: '0 6px' }}>{e.area === 'educacion' ? 'Educación' : 'Socorro'}</span> {e.code} · {e.place}</div></td>
+                          <td><strong style={{ color: 'var(--ink)' }}><EventLink ev={e}>{e.name}</EventLink></strong><div style={{ fontSize: 12, color: 'var(--muted)' }}><span className={`badge ${e.area === 'educacion' ? 'info' : 'brand'}`} style={{ fontSize: 10.5, padding: '0 6px' }}>{e.area === 'educacion' ? 'Educación' : 'Gestión del riesgo'}</span> {e.code} · {e.place}</div></td>
                           <td style={{ whiteSpace: 'nowrap' }}>{fmtDateTime(e.startedAt)}</td>
                           <td>{duration(e.startedAt, e.endedAt)}</td>
                           <td className="num">{e.personnelCount}</td>

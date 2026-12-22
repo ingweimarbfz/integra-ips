@@ -33,6 +33,50 @@ const Rows = ({ label, rows, onChange, cols, empty, add }) => (
   </div>
 )
 
+// IIPS-040 · Conceptos de la cotización: cantidad × valor unitario = total de cada ítem (2 horas de ambulancia, 6 voluntarios…).
+const UNITS = { servicio: 'Servicio', hora: 'Hora(s)', voluntario: 'Voluntario(s)', persona: 'Persona(s)', dia: 'Día(s)', jornada: 'Jornada(s)', km: 'Km', unidad: 'Unidad(es)' }
+export const unitLabel = (u, q) => { const l = UNITS[u]; if (!l) return ''; return Number(q) === 1 ? l.replace(/\(.*?\)/, '') : l.replace(/[()]/g, '') }
+const hoursBetween = (a, b) => { if (!a || !b) return 0; const h = (new Date(b) - new Date(a)) / 3600000; return h > 0 ? Math.ceil(h * 2) / 2 : 0 }
+const PriceRows = ({ rows, onChange, form }) => {
+  const upd = (i, k, v) => onChange(rows.map((x, j) => (j === i ? { ...x, [k]: v } : x)))
+  // Sugerencias a partir de los recursos y el horario del evento (el valor unitario lo escribe quien cotiza).
+  const suggest = () => {
+    const hours = hoursBetween(form.startsAt, form.endsAt)
+    const vols = form.personnel.reduce((a, x) => a + (Number(x.quantity) || 0), 0)
+    const out = []
+    for (const v of form.vehicles) if (Number(v.quantity) > 0) out.push({ concept: v.type === 'otro' ? 'Servicio de vehículo' : `Servicio de ambulancia ${v.type}`, quantity: (hours || 1) * Number(v.quantity), unit: hours ? 'hora' : 'servicio', unitPrice: '' })
+    if (vols) out.push({ concept: 'Personal voluntario', quantity: vols, unit: 'voluntario', unitPrice: '' })
+    const have = new Set(rows.map((r) => (r.concept || '').toLowerCase()))
+    onChange([...rows, ...out.filter((x) => !have.has(x.concept.toLowerCase()))])
+  }
+  return (
+    <div className="field span-all">
+      <label>Conceptos</label>
+      {rows.length === 0 ? <span className="hint">Agrega cada concepto con su cantidad, unidad y valor unitario. Ej. 4 horas de ambulancia TAB, 6 voluntarios.</span> : (
+        <div className="price-rows">
+          <div className="price-row price-head"><span>Concepto</span><span>Cantidad</span><span>Unidad</span><span>Valor unitario</span><span className="num">Total</span><span /></div>
+          {rows.map((r, i) => (
+            <div key={i} className="price-row">
+              <input value={r.concept ?? ''} onChange={(e) => upd(i, 'concept', e.target.value)} placeholder="Concepto" aria-label="Concepto" />
+              <input type="number" min="0" step="0.5" value={r.quantity ?? ''} onChange={(e) => upd(i, 'quantity', e.target.value)} aria-label="Cantidad" />
+              <select value={r.unit || 'servicio'} onChange={(e) => upd(i, 'unit', e.target.value)} aria-label="Unidad">{Object.entries(UNITS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+              <input type="number" min="0" step="100" value={r.unitPrice ?? ''} onChange={(e) => upd(i, 'unitPrice', e.target.value)} placeholder="Valor unitario" aria-label="Valor unitario" />
+              <strong className="num">{money((Number(r.quantity) || 0) * (Number(r.unitPrice) || 0))}</strong>
+              <button type="button" className="btn btn-ghost btn-icon" aria-label="Quitar" style={{ color: 'var(--bad)' }} onClick={() => onChange(rows.filter((_, j) => j !== i))}><MdDelete /></button>
+            </div>
+          ))}
+        </div>
+      )}
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button type="button" className="btn btn-outline btn-sm" onClick={() => onChange([...rows, { concept: '', quantity: 1, unit: 'servicio', unitPrice: '' }])}><MdAdd /> Agregar concepto</button>
+        {(form.vehicles.length > 0 || form.personnel.length > 0) && <button type="button" className="btn btn-ghost btn-sm" onClick={suggest}>Sugerir desde los recursos</button>}
+      </div>
+    </div>
+  )
+}
+
+const clientPersonnel = (list) => Object.values((list || []).reduce((acc, x) => { const k = (x.role || 'Voluntario').trim(); acc[k] = acc[k] || { role: k, quantity: 0 }; acc[k].quantity += Number(x.quantity) || 0; return acc }, {}))
+
 export const PlannedForm = ({ initial, onClose, onSaved }) => {
   const { user } = useAuth()
   const editing = Boolean(initial?.id)
@@ -99,8 +143,7 @@ export const PlannedForm = ({ initial, onClose, onSaved }) => {
           cols={[{ k: 'name', label: 'Elemento', w: '2fr' }, { k: 'quantity', label: 'Cantidad', type: 'number', w: '90px' }]} add={{ name: '', quantity: 1 }} />
 
         <h4 className="span-all" style={{ margin: '8px 0 0' }}>Cotización</h4>
-        <Rows label="Conceptos" rows={f.priceItems} onChange={(v) => setF({ ...f, priceItems: v })} empty="Agrega los conceptos con su valor unitario."
-          cols={[{ k: 'concept', label: 'Concepto', w: '2fr' }, { k: 'quantity', label: 'Cant.', type: 'number', w: '80px' }, { k: 'unitPrice', label: 'Valor unitario', type: 'number', w: '140px' }]} add={{ concept: '', quantity: 1, unitPrice: '' }} />
+        <PriceRows rows={f.priceItems} onChange={(v) => setF({ ...f, priceItems: v })} form={f} />
         <div className="field"><label>Válida hasta</label><input type="date" value={f.validUntil} onChange={set('validUntil')} /></div>
         <div className="field"><label>Total</label><input value={money(total)} readOnly /></div>
         <div className="field span-all"><label>Notas y condiciones</label><textarea rows={2} value={f.notes} onChange={set('notes')} placeholder="Forma de pago, qué incluye, qué no incluye…" /></div>
@@ -119,7 +162,7 @@ export const PlannedEventsPage = () => {
   const navigate = useNavigate()
   const load = useCallback(() => api.get('/eventos-previos', { params: Object.fromEntries(Object.entries(filters).filter(([, v]) => v)), noCache: true }).then(({ data }) => setRows(data)).catch((e) => setError(errorMessage(e))), [filters])
   useEffect(() => { load() }, [load])
-  const AREAS = { socorro: 'Socorro', educacion: 'Educación', traslado: 'Traslado' }
+  const AREAS = { socorro: 'Gestión del riesgo', educacion: 'Educación', traslado: 'Traslado' }
   return (
     <>
       <PageHead title="Eventos programados" subtitle="Servicios, actividades de educación y traslados que los clientes contratan con anticipación, con su cotización.">
@@ -269,7 +312,9 @@ export const PlannedEventDetail = () => {
             <h3 className="cy-section-title">Recursos</h3>
             <table className="ev-table"><thead><tr><th>Recurso</th><th>Detalle</th><th>Cantidad</th></tr></thead>
               <tbody>
-                {p.personnel.map((x, i) => <tr key={`p${i}`}><td>{x.role}</td><td>{x.agrupacion || 'Personal'}</td><td>{x.quantity}</td></tr>)}
+                {/* IIPS-040 · Al cliente se le muestra el personal agrupado por cargo (sin Socorrismo, Juventud…); en pantalla, el desglose interno. */}
+                {clientPersonnel(p.personnel).map((x, i) => <tr key={`c${i}`} className="print-only-row"><td>{x.role}</td><td>Personal</td><td>{x.quantity}</td></tr>)}
+                {p.personnel.map((x, i) => <tr key={`p${i}`} className="no-print"><td>{x.role}</td><td>{x.agrupacion || 'Personal'} <small style={{ color: 'var(--muted)' }}>(interno)</small></td><td>{x.quantity}</td></tr>)}
                 {p.vehicles.map((x, i) => <tr key={`v${i}`}><td>{x.type === 'otro' ? 'Vehículo' : `Ambulancia ${x.type}`}</td><td>{x.notes || '—'}</td><td>{x.quantity}</td></tr>)}
                 {p.elements.map((x, i) => <tr key={`e${i}`}><td>{x.name}</td><td>Elemento</td><td>{x.quantity}</td></tr>)}
               </tbody>
@@ -280,7 +325,7 @@ export const PlannedEventDetail = () => {
           <h3 className="cy-section-title">Valores</h3>
           {p.priceItems.length === 0 ? <p style={{ margin: 0, color: 'var(--muted)' }}>Sin valores registrados.</p> : (
             <table className="ev-table"><thead><tr><th>Concepto</th><th>Cantidad</th><th>Valor unitario</th><th>Total</th></tr></thead>
-              <tbody>{p.priceItems.map((x, i) => <tr key={i}><td>{x.concept}</td><td>{x.quantity}</td><td>{money(x.unitPrice)}</td><td>{money(x.total)}</td></tr>)}</tbody>
+              <tbody>{p.priceItems.map((x, i) => <tr key={i}><td>{x.concept}</td><td>{x.quantity} {unitLabel(x.unit, x.quantity)}</td><td>{money(x.unitPrice)}</td><td>{money(x.total)}</td></tr>)}</tbody>
               <tfoot><tr><td colSpan={3} style={{ textAlign: 'right', fontWeight: 700 }}>Total</td><td style={{ fontWeight: 700 }}>{money(p.total)}</td></tr></tfoot>
             </table>
           )}

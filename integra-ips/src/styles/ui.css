@@ -1108,3 +1108,18 @@ a.th-std:hover { box-shadow: var(--shadow-lg, 0 6px 18px rgba(0,0,0,.08)); }
 .kit-summary { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
 .kit-summary b { color: var(--ink); }
 .kit-summary .warn-text, .kit-summary .warn-text b { color: var(--warn); }
+
+/* IIPS-040 · Conceptos de la cotización */
+.price-rows { display: grid; gap: 6px; margin-bottom: 8px; }
+.price-row { display: grid; grid-template-columns: minmax(0, 2.2fr) 90px minmax(0, 1fr) 130px 110px auto; gap: 6px; align-items: center; }
+.price-head { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.price-row .num { text-align: right; }
+@media (max-width: 700px) { .price-row { grid-template-columns: 1fr 1fr; } .price-head { display: none; } .price-row > input:first-child { grid-column: 1 / -1; } }
+.print-only-row { display: none; }
+@media print { .print-only-row { display: table-row; } }
+
+.kit-pend-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 3px; font-size: 13px; color: var(--ink-2); }
+.kit-pend-list li { padding-left: 14px; position: relative; }
+.kit-pend-list li::before { content: ''; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
+.kit-pend-list li.bad-text::before { background: var(--bad); }
+.kit-pending { border-color: var(--warn); }

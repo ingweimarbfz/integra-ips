@@ -58,11 +58,11 @@ export const VehicleLookup = ({ onFound, autoFocus }) => {
   const clear = () => { setFound(null); setValue(''); onFound?.(null) }
   return (
     <div className="field">
-      <label>Número de móvil <span className="req">*</span></label>
+      <label>Número de móvil o placa <span className="req">*</span></label>
       {!found ? (
         <div style={{ display: 'flex', gap: 8 }}>
           <div className="input-icon" style={{ flex: 1 }}><MdSearch />
-            <input value={value} autoFocus={autoFocus} onChange={(e) => setValue(e.target.value)} placeholder="Ej. 101" inputMode="numeric"
+            <input value={value} autoFocus={autoFocus} onChange={(e) => setValue(e.target.value)} placeholder="Ej. 101 o ABC123"
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); search() } }} />
           </div>
           <button type="button" className="btn btn-outline" onClick={search} disabled={loading}>{loading ? <Spinner /> : 'Buscar'}</button>

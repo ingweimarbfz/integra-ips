@@ -14,7 +14,7 @@ const MODULES = [
   [MdRule, 'Estándares de habilitación', 'Talento humano, infraestructura, dotación, medicamentos, procesos prioritarios, historia clínica e interdependencia, con carpetas obligatorias y listas de chequeo.'],
   [MdFolderShared, 'Calidad IPS', 'Documentos generales por ítem y carpetas, vigencias, y documentos en línea (misión, visión, políticas) escritos con editor de texto.'],
   [MdInventory2, 'Inventario y flota', 'Bodegas, lotes y fechas de vencimiento, consumo desde vacunación, entregas a servicios, vehículos, preoperacionales y reportes diarios.'],
-  [MdVolunteerActivism, 'Socorro y voluntariado', 'Eventos y emergencias, actividades de educación comunitaria, horas y seguro de cada voluntario, y reportes por agrupación y sede.'],
+  [MdVolunteerActivism, 'Gestión del riesgo y voluntariado', 'Eventos y emergencias, actividades de educación comunitaria, horas y seguro de cada voluntario, y reportes por agrupación y sede.'],
   [MdSchool, 'Educación (institución ETDH)', 'Programas y pensum, matrículas con planes de pago y convenios, horarios y clases virtuales, asistencia con firmas, aula virtual con talleres y notas, portal del estudiante, certificados verificables, SIET y acreditación.'],
   [MdDraw, 'Firmas, multisede y avisos', 'Cada documento con la firma digital de quien corresponde, información separada por sede con vista consolidada para la dirección, y avisos por Telegram a los que cada usuario se une desde la plataforma.']
 ]
@@ -153,7 +153,7 @@ const PricingPage = () => {
             <div className="l">
               <span className="pill"><MdVolunteerActivism /> {p.badge || 'Solo entidades sin ánimo de lucro'}</span>
               <h3>Plan {p.name}</h3>
-              <p style={{ color: 'var(--p-200)', lineHeight: 1.6, margin: '0 0 20px' }}>{p.tagline} Incluye socorro, eventos y emergencias, la gestión completa del voluntariado y el instituto de educación (ETDH), además de todos los módulos de IPS y estándares.</p>
+              <p style={{ color: 'var(--p-200)', lineHeight: 1.6, margin: '0 0 20px' }}>{p.tagline} Incluye gestión del riesgo, eventos y emergencias, la gestión completa del voluntariado y el instituto de educación (ETDH), además de todos los módulos de IPS y estándares.</p>
               <div className="amount" style={{ fontSize: 40, fontWeight: 700, color: '#fff' }}>{cop(price(p))}<small style={{ fontSize: 16, color: 'var(--p-200)', fontWeight: 500 }}> /mes</small></div>
               <div style={{ color: 'var(--p-300)', fontSize: 13, margin: '6px 0 20px' }}>{cycle === 'anual' ? `Pago anual de ${cop(p.priceYear)}` : 'Pago mensual'} · {limits(p)}</div>
               <a className="pbtn" style={{ background: '#B9F6CA', color: '#0B3B1E', height: 48, padding: '0 22px', borderRadius: 12 }} href={`mailto:?subject=${encodeURIComponent(`Plan ${p.name} (${cycle})`)}`}>Solicitar plan {p.name} <MdArrowForward /></a>

@@ -116,7 +116,7 @@ const InventoryDashboard = () => {
                 </ResponsiveContainer>
               </div>
             </Card>
-            <Card title="Entregas del mes" subtitle="A servicios de IPS, Educación, Socorro y actividades">
+            <Card title="Entregas del mes" subtitle="A servicios de IPS, Educación, Gestión del riesgo y actividades">
               {data.deliveries.length === 0 ? <Empty icon={<MdOutbox />}>Sin entregas este mes.</Empty> : (
                 <ul className="list">{data.deliveries.map((d) => (
                   <li key={d.key}><span className="icon-bubble navy"><MdOutbox /></span><div className="grow"><strong>{d.label.replace('Operaciones Generales · ', '')}</strong><span>{d.label.startsWith('IPS') ? 'Servicio de IPS' : d.key === 'actividades' ? 'Consumo en eventos' : 'Operaciones Generales'}</span></div><b>{qty(d.units)}</b></li>

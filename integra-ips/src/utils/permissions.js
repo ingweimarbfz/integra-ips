@@ -26,7 +26,7 @@ export const ROLE_DESCRIPTIONS = {
 export const SITE_TYPES = { seccional: 'Seccional', unidad_municipal: 'Unidad municipal', grupo_apoyo: 'Grupo de apoyo' }
 // Módulos del sistema que un servicio de IPS puede habilitar (los servicios los crea el administrador).
 export const IPS_MODULES = { cadena_frio: 'Registro de temperatura (cadena de frío)', citologia: 'Citologías', ambulancias: 'Traslado asistencial (dashboard de ambulancias TAB/TAM)' }
-export const EVENT_AREAS = { socorro: 'Socorro', educacion: 'Educación' }
+export const EVENT_AREAS = { socorro: 'Gestión del riesgo', educacion: 'Educación' }
 
 const ADMIN = ['administrador']
 const STAFF = ['administrador', 'empleado']
@@ -51,7 +51,7 @@ export const siteHas = (user, service) => {
 // El administrador puede mostrar u ocultar módulos a cada usuario (Usuarios → Módulos). El administrador ve todo.
 export const USER_MODULES = {
   ips: [['ips_dashboard', 'Dashboard de IPS'], ['citologias', 'Citologías'], ['vacunacion', 'Vacunación (registro, carnet, seguimiento y ESAVI)'], ['facturacion', 'Facturación, EPS y cuentas de cobro'], ['traslado', 'Traslado asistencial (ambulancias)'], ['temperatura', 'Registro de temperatura'], ['equipos', 'Hoja de vida de equipos']],
-  socorro: [['og_dashboard', 'Dashboard de Operaciones Generales'], ['socorro', 'Socorro (eventos y emergencias)'], ['educacion', 'Educación'], ['personas', 'Personas / voluntarios'], ['reporte_voluntarios', 'Reporte de voluntarios'], ['inventario', 'Inventario y bodegas'], ['flota', 'Flota vehicular'], ['voluntario', 'Panel de voluntario']],
+  socorro: [['og_dashboard', 'Dashboard de Operaciones Generales'], ['socorro', 'Gestión del riesgo (eventos y emergencias)'], ['educacion', 'Educación'], ['personas', 'Personas / voluntarios'], ['reporte_voluntarios', 'Reporte de voluntarios'], ['inventario', 'Inventario y bodegas'], ['flota', 'Flota vehicular'], ['voluntario', 'Panel de voluntario']],
   estandares: [['talento_humano', 'Talento humano (hojas de vida, contratos y chequeo)'], ['procesos_prioritarios', 'Procesos prioritarios (documentos)'], ['interdependencia', 'Interdependencia (carpeta y documentos)'], ['medicamentos', 'Medicamentos, dispositivos e insumos (documentos)'], ['infraestructura', 'Infraestructura (carpeta, seguimiento y documentos)'], ['historia_clinica', 'Historia clínica y registros (carpeta y documentos)'], ['doc_generales', 'Doc. Generales (documentos de calidad por ítem y carpeta)']],
   documental: [['correspondencia', 'Gestión documental y correspondencia (radicar, registro y dashboard)']],
   talento: [['th_general', 'Talento humano de otras dependencias (administrativo, educación, conductores…)']],
@@ -84,7 +84,7 @@ export const canSee = (user, { roles, module, grantable = true, service, plan } 
 // Módulos del sistema. Para sumar uno nuevo: agregarlo aquí con su menú y sus rutas en App.jsx.
 export const MODULES = [
   { id: 'ips', label: 'IPS', fullLabel: 'Servicios de IPS', icon: MdLocalHospital, home: '/', visible: (u) => ownItems('ips', u).length > 0 },
-  { id: 'socorro', label: 'Operaciones Generales', short: 'Operaciones', fullLabel: 'Operaciones Generales: Socorro y Educación', icon: MdEmergency, home: '/socorro', visible: (u) => ownItems('socorro', u).length > 0 },
+  { id: 'socorro', label: 'Operaciones Generales', short: 'Operaciones', fullLabel: 'Operaciones Generales: Gestión del riesgo y Educación', icon: MdEmergency, home: '/socorro', visible: (u) => ownItems('socorro', u).length > 0 },
   { id: 'estandares', label: 'Calidad IPS y Estándares', short: 'Calidad', fullLabel: 'Calidad IPS y Estándares', tabs: [{ id: 'estandares', label: 'Estándares' }, { id: 'docs', label: 'Doc. Generales', prefix: '/estandares/doc-generales' }], icon: MdRule, home: '/estandares', visible: (u) => ownItems('estandares', u).length > 0 },
   // IIPS-026 · Talento humano de otras dependencias (misma interfaz que la de IPS, filtrada por dependencia).
   { id: 'talento', label: 'Talento Humano', short: 'Talento H.', fullLabel: 'Talento Humano · otras dependencias', icon: MdBusinessCenter, home: '/talento-humano', visible: (u) => ownItems('talento', u).length > 0 },
@@ -175,7 +175,7 @@ const NAV = {
       ]
     },
     { title: 'Programación', items: [{ to: '/socorro/programacion', label: 'Eventos programados y cotizaciones', icon: MdEventRepeat, roles: STAFF, module: ['socorro', 'educacion', 'flota'] }] },
-    { title: 'Socorro', items: [{ to: '/socorro/eventos', label: 'Eventos y emergencias', icon: MdEmergency, roles: EVENTS, module: 'socorro' }] },
+    { title: 'Gestión del riesgo', items: [{ to: '/socorro/eventos', label: 'Eventos y emergencias', icon: MdEmergency, roles: EVENTS, module: 'socorro' }] },
     { title: 'Educación', items: [{ to: '/socorro/educacion', label: 'Actividades de educación', icon: MdSchool, roles: EVENTS, module: 'educacion' }] },
     { title: 'Personas', items: [{ to: '/socorro/personas', label: 'Personas / voluntarios', icon: MdBadge, roles: STAFF, module: 'personas', end: true }, { to: '/socorro/personas/reporte', label: 'Reporte de voluntarios', icon: MdInsights, roles: STAFF, module: 'reporte_voluntarios' }] },
     {

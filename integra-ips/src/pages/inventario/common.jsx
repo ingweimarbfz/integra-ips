@@ -196,7 +196,7 @@ export const TransferModal = ({ warehouses, fromId, defaultTo, onClose, onSaved 
   )
 }
 
-// ---------------------------------------------------------------- Entrega semanal a un servicio de IPS, Educación o Socorro
+// ---------------------------------------------------------------- Entrega semanal a un servicio de IPS, Educación o Gestión del riesgo
 export const DeliveryModal = ({ warehouses, warehouseId, onClose, onSaved }) => {
   const options = warehouses.filter((w) => w.active)
   const [wh, setWh] = useState(String(warehouseId || options[0]?.id || ''))

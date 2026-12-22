@@ -11,6 +11,7 @@ import { km, money } from './common'
 import { fmtDate, fmtTime, duration } from '../socorro/common'
 import '../../components/cytology.css'
 import { SignBlock, useDocSignatures } from '../../components/signature'
+import { NursingNotesCard } from '../../components/NursingNotes'
 import { DOC_TYPES, REGIMES, PRIORITIES, TRANSFER_TYPES, CONDITIONS, SEX } from './transfer'
 
 
@@ -38,7 +39,7 @@ const TripSupplies = ({ t, onChange, toast }) => {
       ) : <p style={{ margin: 0, color: 'var(--muted)' }}>Sin insumos registrados.</p>}
       {stock.canEdit && stock.warehouse && (
         <div className="no-print" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) 90px minmax(0, 1.4fr) auto', gap: 8, marginTop: 10, alignItems: 'end' }}>
-          <div className="field"><label>Insumo</label><select value={f.itemId} onChange={(e) => setF({ ...f, itemId: e.target.value })}><option value="">Selecciona…</option>{stock.lines.filter((l) => !l.expired).map((l) => <option key={l.id} value={l.id}>{l.name}{l.lot ? ` · lote ${l.lot}` : ''} · hay {l.stock}</option>)}</select></div>
+          <div className="field"><label>Insumo</label><select value={f.itemId} onChange={(e) => setF({ ...f, itemId: e.target.value })}><option value="">Selecciona…</option>{Object.entries(stock.lines.filter((l) => !l.expired).reduce((g, l) => { (g[l.compartment || 'Otros'] = g[l.compartment || 'Otros'] || []).push(l); return g }, {})).map(([c, ls]) => <optgroup key={c} label={c}>{ls.map((l) => <option key={l.id} value={l.id}>{l.name}{l.lot ? ` · lote ${l.lot}` : ''} · hay {l.stock}</option>)}</optgroup>)}</select></div>
           <div className="field"><label>Cantidad</label><input type="number" min="0" step="any" value={f.quantity} onChange={(e) => setF({ ...f, quantity: e.target.value })} /></div>
           <div className="field"><label>Observación</label><input value={f.observation} onChange={(e) => setF({ ...f, observation: e.target.value })} placeholder="Opcional" /></div>
           <button type="button" className="btn btn-primary" onClick={add} disabled={saving}>{saving ? <Spinner /> : 'Registrar'}</button>
@@ -110,6 +111,7 @@ const TripDetail = () => {
 
         <div className="cy-patient-band ev-band">
           <div><span className="cy-field-label">Actividad / servicio</span><strong className="cy-patient-name">{t.activity}</strong>{t.event && <span className="ev-sub">Servicio {t.event.code}</span>}</div>
+          {t.areaProject && <div><span className="cy-field-label">Área o proyecto</span><strong>{t.areaProject}</strong></div>}
           <div><span className="cy-field-label">Vehículo</span><strong>Móvil {t.vehicle.movil} · {t.vehicle.plate}</strong><span className="ev-sub">{t.vehicle.vehicleType} {t.vehicle.brand} {t.vehicle.line}</span></div>
           <div><span className="cy-field-label">Conductor</span><strong>{t.driver.name}</strong><span className="ev-sub">CC {t.driver.identification}</span></div>
         </div>
@@ -182,7 +184,7 @@ const TripDetail = () => {
 
         <section className="cy-signatures" style={{ gridTemplateColumns: '1fr 1fr' }}>
           <SignBlock doc={doc} slot="conductor" label="Conductor" name={t.driver.name} canSign={t.driver.id === user.id} />
-          <SignBlock doc={doc} slot="reviso" label="Revisó · Dirección de Socorro y Operaciones" canSign={user.role === 'administrador' || dirs.directs('socorro_operaciones')} />
+          <SignBlock doc={doc} slot="reviso" label="Revisó · Dirección de Gestión del riesgo y Operaciones" canSign={user.role === 'administrador' || dirs.directs('socorro_operaciones')} />
         </section>
 
         <footer className="cy-sheet-footer">
@@ -190,6 +192,7 @@ const TripDetail = () => {
           <span>Impreso el {printedAt}</span>
         </footer>
       </article>
+      {t.transfer && <div className="no-print" style={{ maxWidth: '216mm', margin: '16px auto 0' }}><NursingNotesCard kind="traslado" sourceId={t.id} /></div>}
 
       {modal === 'close' && <CloseTripModal trip={t} onClose={() => setModal(null)} onClosed={(d) => { setT(d); setModal(null); toast('Actividad cerrada. Km actualizado en la móvil.') }} />}
       {modal === 'delete' && (
