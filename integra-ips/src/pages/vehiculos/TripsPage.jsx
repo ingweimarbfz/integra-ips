@@ -213,7 +213,8 @@ export const CloseTripModal = ({ trip, onClose, onClosed }) => {
 const TripsPage = () => {
   const { user } = useAuth()
   const admin = user.role === 'administrador'
-  const [filters, setFilters] = useState({ estado: '', desde: '', hasta: '', vehiculo: '', conductor: '' })
+  const [filters, setFilters] = useState({ estado: '', desde: '', hasta: '', vehiculo: '', conductor: '', area: '' })
+  const [areas, setAreas] = useState([])
   const [rows, setRows] = useState(null)
   const [vehicles, setVehicles] = useState([])
   const [drivers, setDrivers] = useState([])
@@ -234,6 +235,7 @@ const TripsPage = () => {
   useEffect(() => {
     load({})
     api.get('/vehiculos').then(({ data }) => setVehicles(data)).catch(() => {})
+    api.get('/vehiculos-areas-proyecto').then(({ data }) => setAreas(data)).catch(() => {})
     if (admin) api.get('/vehiculos/conductores').then(({ data }) => setDrivers(data)).catch(() => {})
   }, [load, admin])
 
@@ -265,6 +267,7 @@ const TripsPage = () => {
         <form className="form-grid" style={{ alignItems: 'end' }} onSubmit={(e) => { e.preventDefault(); load(filters) }}>
           <div className="field"><label>Móvil</label><select value={filters.vehiculo} onChange={set('vehiculo')}><option value="">Todas</option>{vehicles.map((v) => <option key={v.id} value={v.id}>Móvil {v.movil} · {v.plate}</option>)}</select></div>
           {admin && <div className="field"><label>Conductor</label><select value={filters.conductor} onChange={set('conductor')}><option value="">Todos</option>{drivers.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></div>}
+          <div className="field"><label>Área o proyecto</label><select value={filters.area} onChange={set('area')}><option value="">Todas</option>{areas.map((a) => <option key={a} value={a}>{a}</option>)}<option value="sin_area">Sin área o proyecto</option></select></div>
           <div className="field"><label>Estado</label><select value={filters.estado} onChange={set('estado')}><option value="">Todos</option><option value="abierto">Abiertos</option><option value="cerrado">Cerrados</option></select></div>
           <div className="field"><label>Desde</label><input type="date" value={filters.desde} onChange={set('desde')} /></div>
           <div className="field"><label>Hasta</label><input type="date" value={filters.hasta} onChange={set('hasta')} /></div>
@@ -284,7 +287,7 @@ const TripsPage = () => {
                   <tr key={r.id}>
                     <td><Link to={`/socorro/vehiculos/reportes/${r.id}`} style={{ fontWeight: 600, color: 'var(--ink)' }}>{r.code}</Link><div style={{ fontSize: 12, color: 'var(--muted)', whiteSpace: 'nowrap' }}>{fmtDateTime(r.startedAt)}</div></td>
                     <td><span className="badge navy">Móvil {r.vehicle.movil}</span><div style={{ fontSize: 12, color: 'var(--muted)', fontFamily: 'monospace' }}>{r.vehicle.plate}</div></td>
-                    <td style={{ whiteSpace: 'normal', minWidth: 200 }}>{r.activity}{r.event && <div><span className="badge info" style={{ fontSize: 11 }}>{r.event.code}</span></div>}</td>
+                    <td style={{ whiteSpace: 'normal', minWidth: 200 }}>{r.activity}{(r.event || r.areaProject) && <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 2 }}>{r.event && <span className="badge info" style={{ fontSize: 11 }}>{r.event.code}</span>}{r.areaProject && <span className="badge" style={{ fontSize: 11 }}>{r.areaProject}</span>}</div>}</td>
                     {admin && <td>{r.driver.name}</td>}
                     <td className="num">{km(r.kmOut)}</td><td className="num">{r.kmIn == null ? '—' : km(r.kmIn)}</td>
                     <td className="num"><strong>{r.kmDiff == null ? '—' : km(r.kmDiff)}</strong></td>
