@@ -7,6 +7,7 @@ import { resizeImage } from '../../utils/image'
 import CertTemplateSheet from './CertTemplateSheet'
 import { CERT_VARS, DEFAULT_TEMPLATE, SAMPLE_CERT } from './certTemplate'
 import '../../components/cytology.css'
+import { pl } from '../../utils/format'
 
 // IIPS-028 · Plantillas de certificado: cada institución (o cliente) arma la suya con textos, variables,
 // color, fondo y firmas; se asigna a cada programa o queda como predeterminada.
@@ -88,7 +89,7 @@ const CertTemplates = () => {
             <Card flush title="Plantillas" icon={<MdWorkspacePremium style={{ color: 'var(--brand)' }} />}>
               {!list ? <Spinner /> : list.length === 0 ? <Empty icon={<MdWorkspacePremium />}>Aún no hay plantillas. Se usa el diseño institucional.</Empty> : (
                 <ul className="list" style={{ padding: '4px 20px 8px' }}>{list.map((t) => (
-                  <li key={t.id} style={{ cursor: 'pointer' }} onClick={() => setF({ ...t, signers: (t.signers || []).map((s) => ({ ...s })) })}><div className="grow"><strong>{t.name} {t.isDefault && <span className="badge ok"><MdStar /> Predeterminada</span>}</strong><span>{t.orientation === 'portrait' ? 'Vertical' : 'Horizontal'} · {t.signers?.length || 0} firma(s)</span></div></li>
+                  <li key={t.id} style={{ cursor: 'pointer' }} onClick={() => setF({ ...t, signers: (t.signers || []).map((s) => ({ ...s })) })}><div className="grow"><strong>{t.name} {t.isDefault && <span className="badge ok"><MdStar /> Predeterminada</span>}</strong><span>{t.orientation === 'portrait' ? 'Vertical' : 'Horizontal'} · {pl(t.signers?.length || 0, 'firma', 'firmas')}</span></div></li>
                 ))}</ul>
               )}
             </Card>

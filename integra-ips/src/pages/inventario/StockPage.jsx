@@ -5,6 +5,7 @@ import api, { errorMessage, getSiteFilter } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import { PageHead, Card, Empty, Spinner, useToast } from '../../components/ui'
 import { CATEGORY_ORDER, CATEGORY_PLURAL, CategoryBadge, ExpiryBadge, EntryModal, TransferModal, DeliveryModal, WriteOffModal, regulatory, qty } from './common'
+import { pl } from '../../utils/format'
 
 const StockPage = () => {
   const { user } = useAuth()
@@ -67,7 +68,7 @@ const StockPage = () => {
 
       {error && <div className="alert bad" style={{ marginTop: 16 }}><MdErrorOutline /><span>{error}</span></div>}
 
-      <Card flush className="cy-results-card" title="Existencias" subtitle={rows ? `${rows.length} lotes / líneas · ${qty(totals)} unidades` : ''}>
+      <Card flush className="cy-results-card" title="Existencias" subtitle={rows ? `${pl(rows.length, 'lote', 'lotes')} / líneas · ${pl(qty(totals), 'unidad', 'unidades')}` : ''}>
         {!rows ? <div className="splash" style={{ minHeight: 200 }}><Spinner /></div> : rows.length === 0 ? <Empty icon={<MdWarehouse />}>Sin existencias con esos filtros.</Empty> : (
           <div className="table-wrap" style={{ marginTop: 12 }}>
             <table className="table">

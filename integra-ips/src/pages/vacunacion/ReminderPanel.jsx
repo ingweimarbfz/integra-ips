@@ -5,6 +5,7 @@ import api, { errorMessage } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import { Card, Modal, Empty, Spinner, useToast } from '../../components/ui'
 import './vacunacion.css'
+import { pl } from '../../utils/format'
 
 const fmt = (iso) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '—')
 // Formato de WhatsApp en la vista previa: *negrita* y _cursiva_.
@@ -62,12 +63,12 @@ const ReminderPanel = () => {
   const sendManual = async (x) => { window.open(x.detail, '_blank', 'noopener'); try { await api.post(`/vacunacion/recordatorios/${x.id}/enviado`); load() } catch { /* sin conexión */ } }
   return (
     <div className="stack">
-      <Card title="Recordatorios de la siguiente dosis" subtitle={`Se envían ${cfg.daysBefore} días antes por correo y WhatsApp, una vez al día desde las ${cfg.runHour}:00 (hora de Colombia)`}
+      <Card title="Recordatorios de la siguiente dosis" subtitle={`Se envían ${pl(cfg.daysBefore, 'día', 'días')} antes por correo y WhatsApp, una vez al día desde las ${cfg.runHour}:00 (hora de Colombia)`}
         actions={admin && <button type="button" className="btn btn-outline btn-sm" onClick={runNow} disabled={busy || !cfg.enabled} title={cfg.enabled ? '' : 'Activa el envío general para ejecutar'}><MdPlayArrow /> Ejecutar ahora</button>}>
         <div className="stack" style={{ gap: 12 }}>
           <div className={`alert ${cfg.enabled ? 'ok' : 'warn'}`} style={{ margin: 0, alignItems: 'center' }}>
             <MdInfoOutline />
-            <span style={{ flex: 1 }}><b>Envío general {cfg.enabled ? 'activado' : 'desactivado'}.</b> {cfg.enabled ? `Cada paciente recibe el aviso en su propio celular y correo ${cfg.daysBefore} días antes de su dosis.` : 'No se envía ningún recordatorio, ni automático ni manual desde “Ejecutar ahora”.'}</span>
+            <span style={{ flex: 1 }}><b>Envío general {cfg.enabled ? 'activado' : 'desactivado'}.</b> {cfg.enabled ? `Cada paciente recibe el aviso en su propio celular y correo ${pl(cfg.daysBefore, 'día', 'días')} antes de su dosis.` : 'No se envía ningún recordatorio, ni automático ni manual desde “Ejecutar ahora”.'}</span>
             {admin && <label className="switch" style={{ margin: 0 }}><input type="checkbox" checked={cfg.enabled} onChange={(e) => toggleGeneral(e.target.checked)} disabled={busy} /> {cfg.enabled ? 'Activado' : 'Desactivado'}</label>}
           </div>
           <div className="vac-split">

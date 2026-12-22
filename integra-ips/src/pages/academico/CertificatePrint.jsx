@@ -6,6 +6,7 @@ import { useSettings } from '../../context/SettingsContext'
 import { Spinner } from '../../components/ui'
 import '../../components/cytology.css'
 import CertTemplateSheet from './CertTemplateSheet'
+import { pl } from '../../utils/format'
 
 const longDate = (iso) => new Intl.DateTimeFormat('es-CO', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${String(iso).slice(0, 10)}T12:00:00Z`))
 
@@ -53,7 +54,7 @@ const CertificatePrint = () => {
         <p style={{ margin: '3mm 0 1mm', fontSize: 26, fontWeight: 700 }}>{s.student.name}</p>
         <p style={{ margin: 0, fontSize: 13 }}>{s.student.docType} {s.student.docNumber}</p>
         <p style={{ margin: '6mm auto 0', maxWidth: '200mm', fontSize: 14, lineHeight: 1.6 }}>
-          {c.certType === 'asistencia' ? 'Por haber asistido y participado en el programa' : 'Por haber cursado y aprobado el programa'} <b>{s.program.name}</b>{s.program.occupation ? <>, que lo acredita como <b>{s.program.occupation}</b></> : ''}, con una intensidad de <b>{c.hours.toLocaleString('es-CO')} horas</b>, de conformidad con el Decreto 1075 de 2015.
+          {c.certType === 'asistencia' ? 'Por haber asistido y participado en el programa' : 'Por haber cursado y aprobado el programa'} <b>{s.program.name}</b>{s.program.occupation ? <>, que lo acredita como <b>{s.program.occupation}</b></> : ''}, con una intensidad de <b>{pl(c.hours.toLocaleString('es-CO'), 'hora', 'horas')}</b>, de conformidad con el Decreto 1075 de 2015.
         </p>
         <p style={{ margin: '4mm 0 0', fontSize: 13 }}>Dado en {s.city || '—'}, el {longDate(c.issuedAt)}.</p>
         <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'flex-end', marginTop: '12mm', gap: '10mm' }}>

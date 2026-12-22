@@ -3,6 +3,7 @@ import { MdSearch, MdClose, MdPhotoCamera, MdDirectionsCar, MdLocalShipping, MdT
 import api, { errorMessage } from '../../api/client'
 import { Spinner } from '../../components/ui'
 import { resizeImage } from '../../utils/image'
+import { pl } from '../../utils/format'
 
 export const VEHICLE_STATUS = {
   activo: ['Activo', 'ok'],
@@ -37,7 +38,7 @@ export const StatusPill = ({ status }) => {
 export const DocBadge = ({ doc, label = 'SOAT' }) => {
   if (!doc) return <span className="badge bad">Sin {label}</span>
   if (doc.daysLeft < 0) return <span className="badge bad">{label} vencido</span>
-  if (doc.daysLeft <= 30) return <span className="badge warn">{label}: {doc.daysLeft} días</span>
+  if (doc.daysLeft <= 30) return <span className="badge warn">{label}: {pl(doc.daysLeft, 'día', 'días')}</span>
   return <span className="badge ok">{label} al día</span>
 }
 

@@ -11,3 +11,6 @@ export const formatMoney = (value) =>
     : new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(value)
 
 export const orDash = (value) => (value === null || value === undefined || value === '' ? '—' : value)
+
+// Cantidad con su palabra en singular o plural: pl(1, 'unidad', 'unidades') → '1 unidad'; pl(3, …) → '3 unidades'.
+export const pl = (n, singular, plural) => `${n} ${Math.abs(Number(n)) === 1 ? singular : plural}`

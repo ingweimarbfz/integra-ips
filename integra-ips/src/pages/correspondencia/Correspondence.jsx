@@ -11,6 +11,7 @@ import { PageHead, Card, Modal, Empty, Spinner, useToast } from '../../component
 import { SignaturePad } from '../../components/signature'
 import { Bars, Donut } from '../academico/EduCharts'
 import '../../components/cytology.css'
+import { pl } from '../../utils/format'
 
 // IIPS-030 · Gestión documental y correspondencia (ventanilla única).
 const TONE = { radicado: 'info', entregado: 'navy', en_revision: 'warn', respondido: 'ok', archivado: '', devuelto: 'bad', anulado: 'bad' }
@@ -208,7 +209,7 @@ export const CorrDetail = () => {
           <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: '.04em', margin: '3mm 0' }}>{c.code}</div>
           <div style={{ fontSize: 11 }}>Recibido: {fmtDT(c.receivedAt)}</div>
           <div style={{ fontSize: 11 }}>Para: {c.area?.name}{c.recipient ? ` · ${c.recipient.name}` : ''}</div>
-          <div style={{ fontSize: 11 }}>{c.folios ? `${c.folios} folio(s)` : ''}{c.dueDate ? ` · Responder antes del ${fmtD(c.dueDate)}` : ''}</div>
+          <div style={{ fontSize: 11 }}>{c.folios ? `${pl(c.folios, 'folio', 'folios')}` : ''}{c.dueDate ? ` · Responder antes del ${fmtD(c.dueDate)}` : ''}</div>
           <div style={{ fontSize: 10, color: '#555', marginTop: '2mm' }}>Radicó: {c.createdBy}</div>
         </article>
       </div>
@@ -239,7 +240,7 @@ export const CorrDetail = () => {
       <div className="grid grid-2" style={{ alignItems: 'start' }}>
         <Card title="Datos">
           <ul className="list">
-            {[['Remitente', [c.sender.name, c.sender.org].filter(Boolean).join(' · ') || '—'], ['Documento / NIT', c.sender.doc], ['Contacto', c.sender.contact], ['Dirección', c.sender.address], ['Transportadora y guía', [c.carrier, c.trackingNumber].filter(Boolean).join(' · ')], ['Folios y anexos', [c.folios && `${c.folios} folio(s)`, c.attachmentsDesc].filter(Boolean).join(' · ')], ['Recibido', fmtDT(c.receivedAt)], ['Radicó', c.createdBy], ['Plazo de respuesta', c.requiresResponse ? `${fmtD(c.dueDate)}${c.dueDays != null ? ` (${c.overdue ? `vencido hace ${-c.dueDays}` : `${c.dueDays}`} días hábiles)` : ''}` : 'No requiere respuesta'], ['Entregado', c.deliveredAt ? `${fmtDT(c.deliveredAt)} a ${c.deliveredTo}` : '—']].map(([l, v]) => <li key={l}><div className="grow"><strong>{l}</strong><span>{v || '—'}</span></div></li>)}
+            {[['Remitente', [c.sender.name, c.sender.org].filter(Boolean).join(' · ') || '—'], ['Documento / NIT', c.sender.doc], ['Contacto', c.sender.contact], ['Dirección', c.sender.address], ['Transportadora y guía', [c.carrier, c.trackingNumber].filter(Boolean).join(' · ')], ['Folios y anexos', [c.folios && `${pl(c.folios, 'folio', 'folios')}`, c.attachmentsDesc].filter(Boolean).join(' · ')], ['Recibido', fmtDT(c.receivedAt)], ['Radicó', c.createdBy], ['Plazo de respuesta', c.requiresResponse ? `${fmtD(c.dueDate)}${c.dueDays != null ? ` (${pl(c.overdue ? `vencido hace ${-c.dueDays}` : `${c.dueDays}`, 'día', 'días')} hábiles)` : ''}` : 'No requiere respuesta'], ['Entregado', c.deliveredAt ? `${fmtDT(c.deliveredAt)} a ${c.deliveredTo}` : '—']].map(([l, v]) => <li key={l}><div className="grow"><strong>{l}</strong><span>{v || '—'}</span></div></li>)}
           </ul>
           {c.description && <p style={{ whiteSpace: 'pre-wrap' }}>{c.description}</p>}
           {c.deliverySignatureUrl && <div><span className="label">Firma de recibido</span><img src={c.deliverySignatureUrl} alt="Firma de recibido" style={{ maxHeight: 70, display: 'block' }} /></div>}
@@ -341,7 +342,7 @@ export const CorrAreas = () => {
         <div className="table-wrap"><table className="table"><thead><tr><th>Área</th><th>Prefijo</th><th>Encargado</th><th>Personas del área</th><th>Activa</th></tr></thead>
           <tbody>{d.areas.map((a) => <tr key={a.id}><td>{a.name}</td><td><b>{a.prefix}</b></td>
             <td><select value={a.managerUserId || ''} onChange={(e) => save(() => api.put(`/correspondencia/areas/${a.id}`, { managerUserId: e.target.value }), 'Encargado actualizado')}><option value="">Sin encargado</option>{users.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</select></td>
-            <td><button type="button" className="btn btn-outline btn-sm" onClick={() => setMembers({ area: a, ids: new Set(a.memberIds || []) })}>{a.memberIds?.length ? `${a.memberIds.length} persona(s)` : 'Asignar personas'}</button></td>
+            <td><button type="button" className="btn btn-outline btn-sm" onClick={() => setMembers({ area: a, ids: new Set(a.memberIds || []) })}>{a.memberIds?.length ? `${pl(a.memberIds.length, 'persona', 'personas')}` : 'Asignar personas'}</button></td>
             <td><label className="switch"><input type="checkbox" checked={a.active} onChange={(e) => save(() => api.put(`/correspondencia/areas/${a.id}`, { active: e.target.checked }), 'Área actualizada')} /></label></td></tr>)}</tbody></table></div>
       </Card>
       <div style={{ marginTop: 16 }}><Card title="Nueva área">

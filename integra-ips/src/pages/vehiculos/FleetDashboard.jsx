@@ -12,6 +12,7 @@ import { useSettings } from '../../context/SettingsContext'
 import { PageHead, Card, Empty, Spinner } from '../../components/ui'
 import { VehicleIcon, StatusPill, DocBadge, km, money } from './common'
 import { fmtDateTime, duration } from '../socorro/common'
+import { pl } from '../../utils/format'
 
 const axis = { fontSize: 11, fill: '#6B7280' }
 const currentMonth = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date()).slice(0, 7)
@@ -89,7 +90,7 @@ const FleetDashboard = () => {
                 <Kpi label="Mantenimiento" value={money(d.kpis.monthMaintenance)} icon={<MdBuild />} tone="ok" foot="Mano de obra + repuestos" />
               </>
             )}
-            <Kpi label="Alertas" value={d.kpis.alerts} icon={<MdWarning />} tone={d.kpis.alerts ? '' : 'ok'} foot={`SOAT ≤ ${d.thresholds.docDays} días · preventivo ≤ ${d.thresholds.maintDays} días o ${d.thresholds.maintKm} km`} />
+            <Kpi label="Alertas" value={d.kpis.alerts} icon={<MdWarning />} tone={d.kpis.alerts ? '' : 'ok'} foot={`SOAT ≤ ${pl(d.thresholds.docDays, 'día', 'días')} · preventivo ≤ ${pl(d.thresholds.maintDays, 'día', 'días')} o ${d.thresholds.maintKm} km`} />
           </div>
 
           {pre && pre.noAptoToday > 0 && (

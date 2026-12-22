@@ -13,6 +13,7 @@ import '../../components/cytology.css'
 import { SignBlock, useDocSignatures } from '../../components/signature'
 import { NursingNotesCard } from '../../components/NursingNotes'
 import { DOC_TYPES, REGIMES, PRIORITIES, TRANSFER_TYPES, CONDITIONS, SEX } from './transfer'
+import { pl } from '../../utils/format'
 
 
 // IIPS-024 · Insumos gastados de la dotación de la ambulancia (se descuentan del stock de esa móvil).
@@ -126,7 +127,7 @@ const TripDetail = () => {
                 <F l="Paciente" v={x.patientName} wide />
                 <F l="Identificación" v={`${x.documentType} ${x.document}`} />
                 <F l="Tipo de documento" v={DOC_TYPES[x.documentType]} />
-                <F l="Sexo · edad" v={[SEX[x.sex], x.ageYears != null && `${x.ageYears} años`].filter(Boolean).join(' · ')} />
+                <F l="Sexo · edad" v={[SEX[x.sex], x.ageYears != null && `${pl(x.ageYears, 'año', 'años')}`].filter(Boolean).join(' · ')} />
                 <F l="Teléfono" v={x.phone} />
                 <F l="EPS / aseguradora" v={x.eps} />
                 <F l="Régimen" v={REGIMES[x.regime]} />

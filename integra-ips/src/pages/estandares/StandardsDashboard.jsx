@@ -11,6 +11,7 @@ import { hasModule } from '../../utils/permissions'
 import { PageHead, Card, Empty, Spinner } from '../../components/ui'
 import PendingSignatures from '../../components/PendingSignatures'
 import { StandardsGrid } from '../talento/StandardsHome'
+import { pl } from '../../utils/format'
 
 const STAFF = ['administrador', 'empleado']
 const SIGN_TYPES = ['th_chequeo', 'std_chequeo', 'th_hoja_vida']
@@ -71,7 +72,7 @@ const loadStandard = async (s, user) => {
       if (!docs.length) alert('warn', 'Aún no hay documentos cargados')
       for (const doc of docs) {
         if (doc.validity === 'vencido') alert('bad', `Documento vencido: ${doc.name}`, s.to, doc.validUntil)
-        if (doc.validity === 'por_vencer') alert('warn', `${doc.name} vence en ${doc.daysLeft} días`, s.to, doc.validUntil)
+        if (doc.validity === 'por_vencer') alert('warn', `${doc.name} vence en ${pl(doc.daysLeft, 'día', 'días')}`, s.to, doc.validUntil)
       }
     }
   }
@@ -84,7 +85,7 @@ const loadStandard = async (s, user) => {
       const expired = bad.filter((l) => l.expired).length
       out.percent = lines ? Math.max(0, Math.round(((lines - expired) / lines) * 100)) : null
       out.metrics.push([`${lines}`, 'lotes en inventario'], [`${expired} / ${bad.length - expired}`, 'lotes vencidos / por vencer'], [`${d.kpis.low}`, 'productos bajo el mínimo'])
-      for (const l of bad.slice(0, 15)) alert(l.expired ? 'bad' : 'warn', `${l.product?.name}${l.lot ? ` (lote ${l.lot})` : ''} ${l.expired ? 'vencido' : `vence en ${l.daysToExpiry} días`} · ${l.warehouseName || ''}`, `/socorro/inventario/existencias?vencimiento=${l.expired ? 'vencidos' : 'proximos'}`, l.expiryDate)
+      for (const l of bad.slice(0, 15)) alert(l.expired ? 'bad' : 'warn', `${l.product?.name}${l.lot ? ` (lote ${l.lot})` : ''} ${l.expired ? 'vencido' : `vence en ${pl(l.daysToExpiry, 'día', 'días')}`} · ${l.warehouseName || ''}`, `/socorro/inventario/existencias?vencimiento=${l.expired ? 'vencidos' : 'proximos'}`, l.expiryDate)
       if (d.kpis.low) alert('warn', `${d.kpis.low} producto${d.kpis.low === 1 ? '' : 's'} por debajo del stock mínimo`, '/socorro/inventario')
     }
   }

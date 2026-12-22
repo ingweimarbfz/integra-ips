@@ -7,6 +7,7 @@ import { useSettings } from '../../context/SettingsContext'
 import { Spinner, useToast } from '../../components/ui'
 import { NursingNoteForm, fmtDT } from '../../components/NursingNotes'
 import '../../components/cytology.css'
+import { pl } from '../../utils/format'
 
 // IIPS-040 · Nota de enfermería: vista para imprimir o guardar como PDF, firmada por quien atendió y por el director del área.
 const F = ({ label, children, wide }) => <div className="cy-field" style={wide ? { gridColumn: '1 / -1' } : undefined}><span className="cy-field-label">{label}</span><span className="cy-field-value">{children || '—'}</span></div>
@@ -60,7 +61,7 @@ const NursingNotePage = () => {
           <h3 className="cy-section-title">Paciente</h3>
           <div className="cy-grid">
             <F label="Nombre">{[p.names, p.surnames].filter(Boolean).join(' ')}</F><F label="Documento">{p.unidentified ? 'No identificado' : `${p.docType || ''} ${p.docNumber || ''}`}</F>
-            <F label="Edad / nacimiento">{[p.age != null ? `${p.age} años` : null, p.birthDate?.split('-').reverse().join('/')].filter(Boolean).join(' · ')}</F><F label="Sexo">{SEX[p.sex]}</F>
+            <F label="Edad / nacimiento">{[p.age != null ? `${pl(p.age, 'año', 'años')}` : null, p.birthDate?.split('-').reverse().join('/')].filter(Boolean).join(' · ')}</F><F label="Sexo">{SEX[p.sex]}</F>
             <F label="EPS / régimen">{[p.eps, p.regimen?.replace('_', ' ')].filter(Boolean).join(' · ')}</F><F label="Teléfono">{p.phone}</F>
             <F label="Acompañante">{[p.contactName, p.contactPhone].filter(Boolean).join(' · ')}</F>
           </div>

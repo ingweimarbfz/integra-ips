@@ -4,6 +4,7 @@ import { fmtDate, fmtTime, duration, qty, STATE_LABELS, CATEGORY_LABELS, STATE_T
 import '../../components/cytology.css'
 import { useAuth } from '../../context/AuthContext'
 import { SignBlock, SignCell, useDocSignatures } from '../../components/signature'
+import { pl } from '../../utils/format'
 
 const Meta = ({ label, value }) => <div><dt>{label}</dt><dd>{value || '—'}</dd></div>
 
@@ -53,7 +54,7 @@ const EventReport = ({ event: e, onBack }) => {
             <div className="cy-field"><span className="cy-field-label">Hora de inicio</span><span className="cy-field-value">{fmtTime(e.startedAt)}</span></div>
             <div className="cy-field"><span className="cy-field-label">Hora de terminación</span><span className="cy-field-value">{e.endedAt ? fmtTime(e.endedAt) : 'En curso'}</span></div>
             <div className="cy-field"><span className="cy-field-label">Duración</span><span className="cy-field-value">{duration(e.startedAt, e.endedAt)}</span></div>
-            <div className="cy-field"><span className="cy-field-label">Personal</span><span className="cy-field-value">{e.personnel.length} personas</span></div>
+            <div className="cy-field"><span className="cy-field-label">Personal</span><span className="cy-field-value">{pl(e.personnel.length, 'persona', 'personas')}</span></div>
           </div>
         </section>
 

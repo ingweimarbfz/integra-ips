@@ -228,6 +228,7 @@ const EventDetail = () => {
   const p = event.permissions
   const open = event.status === 'en_curso'
   const canEdit = p.manage
+  const canCare = p.care ?? p.manage
 
   const addPerson = async () => {
     if (!person) return toast('Busca primero a la persona por carnet o documento', 'bad')
@@ -339,7 +340,7 @@ const EventDetail = () => {
 
           {/* ---------------- Insumos */}
           <Card title={event.area === 'educacion' ? 'Insumos entregados' : 'Insumos consumidos'} subtitle="Medicamentos, dispositivos médicos y reactivos: se descuentan de la bodega de la sede y no regresan a la bodega general" icon={<MdMedicalServices style={{ color: 'var(--brand)' }} />} flush>
-            {canEdit && open && (
+            {canCare && open && (
               <form className="ev-add" onSubmit={addSupply}>
                 <select className="input" value={sup.itemId} onChange={(e) => setSup({ ...sup, itemId: e.target.value })} aria-label="Insumo">
                   <option value="">Registrar consumo de…</option>
@@ -354,11 +355,11 @@ const EventDetail = () => {
                 <button type="submit" className="btn btn-primary" disabled={busy}><MdAdd /> Registrar</button>
               </form>
             )}
-            {selectedSupply?.low && canEdit && <div className="alert warn" style={{ margin: '0 16px 12px' }}><MdWarning /><span>{selectedSupply.name} está en stock bajo ({qty(selectedSupply.stock)} de mínimo {qty(selectedSupply.minStock)}).</span></div>}
+            {selectedSupply?.low && canCare && <div className="alert warn" style={{ margin: '0 16px 12px' }}><MdWarning /><span>{selectedSupply.name} está en stock bajo ({qty(selectedSupply.stock)} de mínimo {qty(selectedSupply.minStock)}).</span></div>}
             {event.supplies.length === 0 ? <Empty icon={<MdMedicalServices />}>Sin consumos registrados.</Empty> : (
               <div className="table-wrap">
                 <table className="table">
-                  <thead><tr><th>Cant.</th><th>Insumo</th><th>Observación</th><th>Registró</th><th>Hora</th>{canEdit && open && <th className="actions" />}</tr></thead>
+                  <thead><tr><th>Cant.</th><th>Insumo</th><th>Observación</th><th>Registró</th><th>Hora</th>{canCare && open && <th className="actions" />}</tr></thead>
                   <tbody>
                     {event.supplies.map((s) => (
                       <tr key={s.id}>
@@ -367,7 +368,7 @@ const EventDetail = () => {
                         <td style={{ whiteSpace: 'normal' }}>{s.observation || <span style={{ color: 'var(--muted)' }}>—</span>}</td>
                         <td>{s.user || '—'}</td>
                         <td>{fmtTime(s.createdAt)}</td>
-                        {canEdit && open && <td className="actions"><button type="button" className="btn btn-ghost btn-icon" aria-label="Anular" style={{ color: 'var(--bad)' }} disabled={busy}
+                        {canCare && open && <td className="actions"><button type="button" className="btn btn-ghost btn-icon" aria-label="Anular" style={{ color: 'var(--bad)' }} disabled={busy}
                           onClick={() => run(() => api.delete(`/socorro/eventos/${event.id}/insumos/${s.id}`), 'Consumo anulado y stock restituido')}><MdDelete /></button></td>}
                       </tr>
                     ))}
@@ -405,9 +406,14 @@ const EventDetail = () => {
                 <div className="grow">
                   <strong>{i + 1}. {v.fullName}{v.personId === event.coordinator.id && <span className="badge brand" style={{ marginLeft: 6, fontSize: 11 }}>Coordinador</span>}{v.siteId && v.siteId !== event.siteId && <span className="badge info" style={{ marginLeft: 6, fontSize: 11 }} title={`Visitante de ${v.siteName}`}>Visitante · {v.siteName}</span>}</strong>
                   <span>{v.carnet || (v.userId ? v.roleLabel : 'Sin carnet')} · CC {v.document}{v.userId ? '' : ` · ${v.bloodType || '—'} · ${v.agrupacion || '—'}`}{v.roleLabel && !v.userId ? ` · ${v.roleLabel}` : ''}</span>
+                  {v.canCare && <span className="badge ok" style={{ fontSize: 10.5, marginTop: 2, marginRight: 4 }} title="Registra insumos y notas de enfermería">Atención en salud</span>}
                   {!v.countsHours && <span className="badge warn" style={{ fontSize: 10.5, marginTop: 2 }} title="Personal remunerado o usuario sin registro de voluntario">No suma horas</span>}
                   {v.missingData?.length > 0 && <span className="badge info" style={{ fontSize: 10.5, marginTop: 2 }} title={`Falta: ${v.missingData.join(', ')}`}>Faltan datos de voluntario</span>}
                 </div>
+                {canEdit && open && v.personId !== event.coordinator.id && (
+                  <button type="button" className={`btn btn-sm ${v.canCare ? 'btn-outline' : 'btn-ghost'}`} disabled={busy} title={v.canCare ? 'Quitar permiso de atención (insumos y notas de enfermería)' : 'Autorizar para registrar insumos y notas de enfermería'}
+                    onClick={() => run(() => api.put(`/socorro/eventos/${event.id}/personal/${v.id}/atencion`, { canCare: !v.canCare }), v.canCare ? 'Permiso de atención retirado' : 'Autorizado para insumos y notas de enfermería')}>{v.canCare ? 'Quitar atención' : 'Autorizar atención'}</button>
+                )}
                 {canEdit && open && v.personId !== event.coordinator.id && (
                   <button type="button" className="btn btn-ghost btn-icon btn-sm" aria-label={`Retirar a ${v.fullName}`} disabled={busy}
                     onClick={() => run(() => api.delete(`/socorro/eventos/${event.id}/personal/${v.id}`), 'Persona retirada')}><MdDelete /></button>

@@ -5,6 +5,7 @@ import { SignBlock, useDocSignatures } from '../../components/signature'
 import { CONTRACT_STATUS, DOC_TYPE_LABELS, SEX, StatusBadge, fmt, printedAt, useCatalogs } from './common'
 import FormatHeader from './FormatHeader'
 import '../../components/cytology.css'
+import { pl } from '../../utils/format'
 
 const F = ({ label, value, wide }) => (
   <div className={`cy-field${wide ? ' cy-field-wide' : ''}`}><span className="cy-field-label">{label}</span><span className="cy-field-value">{value || '—'}</span></div>
@@ -95,7 +96,7 @@ const StaffSheet = ({ staff: s, onBack }) => {
             <table className="ev-table">
               <thead><tr><th>Soporte</th><th>Categoría</th><th>Entidad</th><th>Expedición</th><th>Vencimiento</th><th>Estado</th></tr></thead>
               <tbody>{s.documents.map((d) => (
-                <tr key={d.id}><td><b>{d.name}</b>{d.hours ? <div className="vs-parts">{d.hours} horas</div> : null}</td><td>{d.categoryLabel}</td><td>{d.issuer || '—'}</td><td>{fmt(d.issueDate)}</td><td>{d.expires ? fmt(d.expiryDate) : 'No vence'}</td><td><StatusBadge status={d.status} /></td></tr>
+                <tr key={d.id}><td><b>{d.name}</b>{d.hours ? <div className="vs-parts">{pl(d.hours, 'hora', 'horas')}</div> : null}</td><td>{d.categoryLabel}</td><td>{d.issuer || '—'}</td><td>{fmt(d.issueDate)}</td><td>{d.expires ? fmt(d.expiryDate) : 'No vence'}</td><td><StatusBadge status={d.status} /></td></tr>
               ))}</tbody>
             </table>
           )}

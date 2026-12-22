@@ -6,6 +6,7 @@ import { Spinner } from '../../components/ui'
 import { fmt, printedAt, useCatalogs, thBase, thScope, THSCOPE_LABEL } from './common'
 import FormatHeader from './FormatHeader'
 import '../../components/cytology.css'
+import { pl } from '../../utils/format'
 
 const year = (iso) => (iso ? iso.slice(0, 4) : '')
 const TONE = { vigente: 'ok', por_vencer: 'warn', vencido: 'bad' }
@@ -65,7 +66,7 @@ const ThListado = () => {
       {error && <div className="alert bad no-print"><MdErrorOutline /><span>{error}</span></div>}
       {!rows ? <div className="splash"><Spinner /></div> : (
         <article className="cy-sheet ev-sheet th-wide">
-          <FormatHeader format={cat?.formats?.listado} title="Herramienta única – Control de talento humano IPS" extra={<span>{rows.length} personas</span>} />
+          <FormatHeader format={cat?.formats?.listado} title="Herramienta única – Control de talento humano IPS" extra={<span>{pl(rows.length, 'persona', 'personas')}</span>} />
           <div className="th-scroll">
             <table className="th-ctl" ref={tableRef}>
               <thead>

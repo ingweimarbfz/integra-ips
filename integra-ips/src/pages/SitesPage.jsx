@@ -5,6 +5,7 @@ import api, { errorMessage } from '../api/client'
 import { SITE_TYPES } from '../utils/permissions'
 import { PageHead, Card, Modal, Empty, Spinner, useToast } from '../components/ui'
 import { PhoneInput, EmailInput } from '../components/inputs'
+import { pl } from '../utils/format'
 
 const EMPTY = { type: 'unidad_municipal', name: '', municipality: '', parentId: '', address: '', phone: '', email: '', serviceIds: [], active: true }
 const TYPE_TONE = { seccional: 'brand', unidad_municipal: 'navy', grupo_apoyo: 'info' }
@@ -86,7 +87,7 @@ const SitesPage = () => {
           {seccionales.map((sec) => {
             const children = rows.filter((s) => s.parentId === sec.id)
             return (
-              <Card key={sec.id} flush title={sec.name} subtitle={`Seccional · ${sec.municipality} · ${children.length} unidades y grupos`} icon={<MdAccountTree style={{ color: 'var(--brand)' }} />}>
+              <Card key={sec.id} flush title={sec.name} subtitle={`Seccional · ${sec.municipality} · ${pl(children.length, 'unidad', 'unidades')} y grupos`} icon={<MdAccountTree style={{ color: 'var(--brand)' }} />}>
                 <div className="table-wrap" style={{ marginTop: 12 }}>
                   <table className="table">
                     <thead><tr><th>Sede</th><th>Tipo</th><th>IPS, servicios y bodega</th><th>Personal y recursos</th><th>Estado</th><th className="actions" /></tr></thead>

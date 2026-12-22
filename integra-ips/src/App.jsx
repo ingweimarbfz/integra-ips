@@ -215,7 +215,7 @@ const App = () => (
             <Route path="socorro/vehiculos/preoperacional/nuevo" element={<Protected module="flota" grantable={false} roles={['conductor']}><InspectionForm /></Protected>} />
             <Route path="socorro/vehiculos/preoperacional/:id" element={<Protected module="flota" roles={FLEET_VIEW}><InspectionDetail /></Protected>} />
             <Route path="socorro/vehiculos/reportes" element={<Protected module="flota" grantable={false} roles={TRIPS}><TripsPage /></Protected>} />
-            <Route path="socorro/vehiculos/reportes/:id" element={<Protected module="flota" grantable={false} roles={TRIPS}><TripDetail /></Protected>} />
+            <Route path="socorro/vehiculos/reportes/:id" element={<Protected roles={['administrador', 'conductor', 'empleado', 'voluntario']}><TripDetail /></Protected>} />
             <Route path="socorro/voluntario" element={<Protected module="voluntario" grantable={false} roles={['administrador', 'empleado', 'voluntario']}><VolunteerPanel /></Protected>} />
             <Route path="socorro/programacion" element={<Protected module={['socorro', 'educacion', 'flota']} roles={STAFF}><PlannedEventsPage /></Protected>} />
             <Route path="socorro/programacion/:id" element={<Protected module={['socorro', 'educacion', 'flota']} roles={STAFF}><PlannedEventDetail /></Protected>} />

@@ -8,6 +8,7 @@ import { fmtDateTime } from '../socorro/common'
 import usePagedList from '../../hooks/usePagedList'
 import LoadMore from '../../components/LoadMore'
 import { CATEGORY_ORDER, CATEGORY_PLURAL, CategoryBadge, MOVE_TONE, useCatalogs, qty } from './common'
+import { pl } from '../../utils/format'
 
 const MovementsPage = () => {
   const { user } = useAuth()
@@ -51,7 +52,7 @@ const MovementsPage = () => {
         </form>
       </Card>
       {error && <div className="alert bad" style={{ marginTop: 16 }}><MdErrorOutline /><span>{error}</span></div>}
-      <Card flush className="cy-results-card" title="Movimientos" subtitle={rows ? `${list.total} registros${f.item && rows[0] ? ` · ${rows[0].item.name}${rows[0].item.lot ? ` lote ${rows[0].item.lot}` : ''}` : ''}` : ''}>
+      <Card flush className="cy-results-card" title="Movimientos" subtitle={rows ? `${pl(list.total, 'registro', 'registros')}${f.item && rows[0] ? ` · ${rows[0].item.name}${rows[0].item.lot ? ` lote ${rows[0].item.lot}` : ''}` : ''}` : ''}>
         {!rows ? <div className="splash" style={{ minHeight: 200 }}><Spinner /></div> : rows.length === 0 ? <Empty icon={<MdSwapHoriz />}>Sin movimientos con esos filtros.</Empty> : (
           <div className="table-wrap" style={{ marginTop: 12 }}>
             <table className="table">

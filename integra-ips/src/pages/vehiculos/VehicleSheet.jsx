@@ -2,6 +2,7 @@ import React, { useEffect } from 'react'
 import { useSettings } from '../../context/SettingsContext'
 import { km, money, dateLabel, PHOTO_SLOTS, MAINT_TYPE, DOC_TYPES } from './common'
 import '../../components/cytology.css'
+import { pl } from '../../utils/format'
 
 const F = ({ label, value }) => (
   <div className="cy-field"><span className="cy-field-label">{label}</span><span className="cy-field-value">{value || '—'}</span></div>
@@ -67,7 +68,7 @@ const VehicleSheet = ({ v, onBack }) => {
               <thead><tr><th>Documento</th><th>Aseguradora</th><th>N° póliza</th><th>Compra</th><th>Vence</th><th>Precio</th><th>Estado</th></tr></thead>
               <tbody>{v.documents.map((d) => (
                 <tr key={d.id}><td><b>{DOC_TYPES[d.docType]}</b></td><td>{d.entity || '—'}</td><td>{d.number || '—'}</td><td>{dateLabel(d.purchaseDate)}</td><td>{dateLabel(d.expiryDate)}</td><td>{money(d.price)}</td>
-                  <td><span className={`badge ${docTone(d)}`}>{d.daysLeft < 0 ? 'Vencido' : d.daysLeft <= 30 ? `${d.daysLeft} días` : 'Vigente'}</span></td></tr>
+                  <td><span className={`badge ${docTone(d)}`}>{d.daysLeft < 0 ? 'Vencido' : d.daysLeft <= 30 ? `${pl(d.daysLeft, 'día', 'días')}` : 'Vigente'}</span></td></tr>
               ))}</tbody>
             </table>
           )}

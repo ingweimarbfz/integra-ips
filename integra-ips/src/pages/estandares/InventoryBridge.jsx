@@ -5,6 +5,7 @@ import api from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import { hasModule } from '../../utils/permissions'
 import { Card, Spinner } from '../../components/ui'
+import { pl } from '../../utils/format'
 
 // Rememora el módulo al que se va (la barra lateral cambia a Operaciones Generales).
 const go = (navigate, to) => { try { localStorage.setItem('cv_module', 'socorro') } catch { /* sin almacenamiento */ } navigate(to) }
@@ -35,8 +36,8 @@ const InventoryBridge = () => {
                 return (
                   <button key={k} type="button" className="ib-cat" onClick={() => go(navigate, `/socorro/inventario/existencias?categoria=${k}`)}>
                     <span className="icon-bubble brand"><I /></span>
-                    <div><strong>{label}</strong><span>{c?.products || 0} productos · {c?.lines || 0} lotes · {(c?.units || 0).toLocaleString('es-CO')} unidades</span>
-                      {e.length > 0 && <small className={e.some((l) => l.expired) ? 'bad' : 'warn'}><MdWarning /> {e.filter((l) => l.expired).length} vencidos · {e.filter((l) => !l.expired).length} por vencer</small>}</div>
+                    <div><strong>{label}</strong><span>{pl(c?.products || 0, 'producto', 'productos')} · {pl(c?.lines || 0, 'lote', 'lotes')} · {pl((c?.units || 0).toLocaleString('es-CO'), 'unidad', 'unidades')}</span>
+                      {e.length > 0 && <small className={e.some((l) => l.expired) ? 'bad' : 'warn'}><MdWarning /> {pl(e.filter((l) => l.expired).length, 'vencido', 'vencidos')} · {e.filter((l) => !l.expired).length} por vencer</small>}</div>
                     <MdArrowForward className="ib-go" />
                   </button>
                 )

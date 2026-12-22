@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext'
 import { PageHead, Card, Spinner } from '../../components/ui'
 import { resizeImage } from '../../utils/image'
 import { VehicleLookup, km } from './common'
+import { pl } from '../../utils/format'
 
 // Varias fotos (cámara o galería) con miniaturas.
 export const PhotosField = ({ value, onChange, max = 3, label = 'Agregar foto' }) => {
@@ -113,7 +114,7 @@ const InspectionForm = () => {
           </div>
         </Card>
 
-        <Card title="3. Condiciones del vehículo" subtitle={`${answered} de ${items.length} ítems revisados · si algo no cumple, descríbelo y agrega fotos`} icon={<MdHealthAndSafety style={{ color: 'var(--brand)' }} />}
+        <Card title="3. Condiciones del vehículo" subtitle={`${answered} de ${pl(items.length, 'ítem', 'ítems')} revisados · si algo no cumple, descríbelo y agrega fotos`} icon={<MdHealthAndSafety style={{ color: 'var(--brand)' }} />}
           actions={<button type="button" className="btn btn-outline btn-sm" onClick={allOk}><MdCheckCircle /> Marcar el resto como "Cumple"</button>}>
           {items.length === 0 ? <div className="splash" style={{ minHeight: 120 }}><Spinner /></div> : items.map((it, n) => {
             const a = answers[it.key] || {}

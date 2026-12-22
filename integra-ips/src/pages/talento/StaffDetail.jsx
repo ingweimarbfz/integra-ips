@@ -12,6 +12,7 @@ import StaffForm from './StaffForm'
 import StaffSheet from './StaffSheet'
 import { VacationCard } from './Vacations'
 import { CONTRACT_STATUS, CHECK_VALUES, DOC_TYPE_LABELS, SEX, StatusBadge, Percent, fmt, today, readAsDataUrl, checkFile, useCatalogs, thBase, thScope, THSCOPE_LABEL } from './common'
+import { pl } from '../../utils/format'
 
 // ---------------------------------------------------------------- Soporte / certificado
 const DocForm = ({ staff, initial, preset, onClose, onSaved }) => {
@@ -49,7 +50,7 @@ const DocForm = ({ staff, initial, preset, onClose, onSaved }) => {
           <div className="field span-all"><label>Requisito al que corresponde</label>
             <select value={f.requirementTypeId} onChange={set('requirementTypeId')}>
               <option value="">Otro curso o certificado (no es un requisito)</option>
-              {groups.map(([k, l, rs]) => <optgroup key={k} label={l}>{rs.map((r) => <option key={r.id} value={r.id}>{r.code ? `${r.code} ` : ''}{r.name}{r.expires ? ` (vence${r.validityMonths ? ` cada ${r.validityMonths} meses` : ''})` : ''}</option>)}</optgroup>)}
+              {groups.map(([k, l, rs]) => <optgroup key={k} label={l}>{rs.map((r) => <option key={r.id} value={r.id}>{r.code ? `${r.code} ` : ''}{r.name}{r.expires ? ` (vence${r.validityMonths ? ` cada ${pl(r.validityMonths, 'mes', 'meses')}` : ''})` : ''}</option>)}</optgroup>)}
             </select></div>
           <div className="field span-all"><label>Nombre del curso / certificado {!f.requirementTypeId && <span className="req">*</span>}</label><input value={f.name} onChange={set('name')} placeholder={req ? req.name : 'Ej: Curso de soporte vital básico'} /></div>
           {!f.requirementTypeId && <div className="field"><label>Categoría</label><select value={f.category} onChange={set('category')}>{Object.entries(cat?.categories || {}).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>}
@@ -60,7 +61,7 @@ const DocForm = ({ staff, initial, preset, onClose, onSaved }) => {
         <div className="th-expires">
           <label className="switch"><input type="checkbox" checked={f.expires} onChange={set('expires')} /> <b>El certificado vence</b></label>
           {f.expires && <div className="field" style={{ minWidth: 200 }}><label>Fecha de vencimiento {!autoExpiry && <span className="req">*</span>}</label><input type="date" value={f.expiryDate} min={f.issueDate || undefined} onChange={set('expiryDate')} />
-            {autoExpiry && <span className="hint">Vacío = {req.validityMonths} meses desde la expedición</span>}</div>}
+            {autoExpiry && <span className="hint">Vacío = {pl(req.validityMonths, 'mes', 'meses')} desde la expedición</span>}</div>}
         </div>
         <div className="field"><label>Certificado (PDF) {!editing && <span className="req">*</span>}</label>
           <FileDrop file={file} onPick={pick} accept="application/pdf,image/png,image/jpeg" current={editing ? (initial?.fileName || 'archivo cargado') : null} placeholder="Arrastra el archivo o haz clic: PDF o imagen del certificado (máx. 10 MB)" />
@@ -330,7 +331,7 @@ const StaffDetail = () => {
           {s.checklists.length === 0 ? <Empty icon={<MdFactCheck />}>Sin verificaciones.</Empty> : (
             <ul className="list" style={{ padding: '4px 20px 8px' }}>{s.checklists.map((k) => (
               <li key={k.id}>
-                <div className="grow"><strong>{k.code} <span className={`badge ${k.result === 'cumple' ? 'ok' : 'bad'}`}>{k.result === 'cumple' ? 'Cumple' : 'No cumple'}</span></strong><span>{fmt(k.date)} · {k.compliant}/{k.total} ítems · {k.reviewer || '—'}</span></div>
+                <div className="grow"><strong>{k.code} <span className={`badge ${k.result === 'cumple' ? 'ok' : 'bad'}`}>{k.result === 'cumple' ? 'Cumple' : 'No cumple'}</span></strong><span>{fmt(k.date)} · {k.compliant}/{pl(k.total, 'ítem', 'ítems')} · {k.reviewer || '—'}</span></div>
                 <Link className="btn btn-ghost btn-sm" to={`${thBase()}/chequeo/${k.id}`}><MdPrint /> Ver / firmar</Link>
               </li>
             ))}</ul>

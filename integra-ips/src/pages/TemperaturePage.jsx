@@ -7,6 +7,7 @@ import api, { errorMessage } from '../api/client'
 import { useSettings } from '../context/SettingsContext'
 import { PageHead, Card, Empty, Spinner, Modal, useToast } from '../components/ui'
 import { readingPoints, dayTick, READING_LINES, ReadingTip, shiftDot, TempLegend } from '../components/tempChart'
+import { pl } from '../utils/format'
 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date())
 const nowBogota = () => new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Bogota', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date())
@@ -70,7 +71,7 @@ const TemperaturePage = () => {
 
   const rangeError = range.desde > range.hasta
     ? 'La fecha inicial no puede ser mayor que la final.'
-    : diffDays(range.desde, range.hasta) > MAX_RANGE ? `El rango máximo es de ${MAX_RANGE} días.` : ''
+    : diffDays(range.desde, range.hasta) > MAX_RANGE ? `El rango máximo es de ${pl(MAX_RANGE, 'día', 'días')}.` : ''
 
   const load = useCallback(async (r) => {
     setError('')
@@ -197,7 +198,7 @@ const TemperaturePage = () => {
               </>)}
             </form>
           </Card>
-          <Card title="Consultar periodo" subtitle={`Máximo ${MAX_RANGE} días`}>
+          <Card title="Consultar periodo" subtitle={`Máximo ${pl(MAX_RANGE, 'día', 'días')}`}>
             <div className="grid grid-2" style={{ gap: 12 }}>
               <div className="field"><label htmlFor="desde">Desde</label><input id="desde" type="date" value={range.desde} max={range.hasta} onChange={(e) => setRange({ ...range, desde: e.target.value })} /></div>
               <div className="field"><label htmlFor="hasta">Hasta</label><input id="hasta" type="date" value={range.hasta} max={today()} onChange={(e) => setRange({ ...range, hasta: e.target.value })} /></div>

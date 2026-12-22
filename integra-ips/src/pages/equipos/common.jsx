@@ -1,5 +1,6 @@
 import React from 'react'
 import { MdMonitorHeart, MdAcUnit, MdAir, MdElectricalServices, MdComputer, MdBed, MdDevicesOther } from 'react-icons/md'
+import { pl } from '../../utils/format'
 
 export const CATEGORY = {
   biomedico: ['Biomédico', MdMonitorHeart],
@@ -37,8 +38,8 @@ export const NextBadge = ({ date }) => {
   if (!date) return <span className="badge">Sin plan</span>
   const d = daysFromToday(date)
   if (d < 0) return <span className="badge bad">Vencido hace {-d} d</span>
-  if (d <= 15) return <span className="badge warn">En {d} días</span>
-  return <span className="badge ok">En {d} días</span>
+  if (d <= 15) return <span className="badge warn">En {pl(d, 'día', 'días')}</span>
+  return <span className="badge ok">En {pl(d, 'día', 'días')}</span>
 }
 export const WarrantyBadge = ({ date }) => {
   if (!date) return <span className="badge">Sin garantía</span>

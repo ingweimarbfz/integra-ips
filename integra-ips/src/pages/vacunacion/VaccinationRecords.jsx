@@ -7,6 +7,7 @@ import ShareDialog from '../../components/share/ShareDialog'
 import './vacunacion.css'
 import usePagedList from '../../hooks/usePagedList'
 import LoadMore from '../../components/LoadMore'
+import { pl } from '../../utils/format'
 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date())
 const fmt = (iso) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '—')
@@ -91,7 +92,7 @@ const VaccinationRecords = () => {
               <tbody>{rows.map((r) => (
                 <tr key={r.id}>
                   <td style={{ whiteSpace: 'nowrap' }}>{fmt(r.appliedOn)}<div className="hint">{r.siteName}</div></td>
-                  <td style={{ minWidth: 160 }}><strong style={{ color: 'var(--ink)' }}>{r.patient}</strong><div className="hint">{r.docNumber} · {r.age} años{r.epsName ? ` · ${r.epsName}` : ''}</div></td>
+                  <td style={{ minWidth: 160 }}><strong style={{ color: 'var(--ink)' }}>{r.patient}</strong><div className="hint">{r.docNumber} · {pl(r.age, 'año', 'años')}{r.epsName ? ` · ${r.epsName}` : ''}</div></td>
                   <td><strong style={{ color: 'var(--ink)' }}>{r.vaccine}</strong><div className="hint">{r.dose} · {r.pai ? 'PAI' : `Particular${r.invoice ? ` · ${r.invoice}` : ''}`} · {MOD[r.modality]}</div>{r.esavi.length > 0 && <span className={`badge ${r.esavi.some((x) => x.severity === 'grave') ? 'warn' : ''}`}>ESAVI</span>}</td>
                   <td>{r.lot || '—'}<div className="hint">{r.expiry ? `vence ${fmt(r.expiry)}` : ''}</div></td>
                   <td>{r.vaccinator}</td>

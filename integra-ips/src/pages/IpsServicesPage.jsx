@@ -3,6 +3,7 @@ import { MdAdd, MdEdit, MdDelete, MdErrorOutline, MdHealing, MdCheck, MdClose } 
 import api, { errorMessage } from '../api/client'
 import { IPS_MODULES, SITE_TYPES } from '../utils/permissions'
 import { PageHead, Card, Modal, Empty, Spinner, useToast } from '../components/ui'
+import { pl } from '../utils/format'
 
 const EMPTY = { name: '', code: '', description: '', module: '', active: true, siteIds: [] }
 
@@ -85,7 +86,7 @@ const IpsServicesPage = () => {
       {error && <div className="alert bad" style={{ marginBottom: 18 }}><MdErrorOutline /><span>{error}</span></div>}
       {!services ? <div className="splash" style={{ minHeight: 200 }}><Spinner /></div> : services.length === 0 ? <Card><Empty icon={<MdHealing />}>Aún no hay servicios.</Empty></Card> : (
         <div className="stack">
-          <Card flush title="Servicios" subtitle={`${services.length} servicios · ${services.filter((s) => s.active).length} activos`} icon={<MdHealing style={{ color: 'var(--brand)' }} />}>
+          <Card flush title="Servicios" subtitle={`${pl(services.length, 'servicio', 'servicios')} · ${services.filter((s) => s.active).length} activos`} icon={<MdHealing style={{ color: 'var(--brand)' }} />}>
             <div className="table-wrap" style={{ marginTop: 12 }}>
               <table className="table">
                 <thead><tr><th>Servicio</th><th>Módulo que habilita</th><th className="num">Sedes</th><th className="num">Equipos</th><th>Estado</th><th className="actions" /></tr></thead>

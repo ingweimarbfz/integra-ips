@@ -8,6 +8,7 @@ import api, { errorMessage, getSiteFilter } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import { PageHead, Card, Empty, Spinner, useToast } from '../../components/ui'
 import { CATEGORY_ORDER, CATEGORY_PLURAL, CATEGORY_LABELS, CATEGORY_COLOR, CATEGORY_SHORT, CategoryBadge, ExpiryBadge, EntryModal, TransferModal, DeliveryModal, qty } from './common'
+import { pl } from '../../utils/format'
 
 const axis = { fontSize: 11, fill: '#6B7280' }
 // Etiqueta del eje X en varias líneas para que los nombres de bodega no se monten.
@@ -74,14 +75,14 @@ const InventoryDashboard = () => {
           {(data.kpis.expired > 0 || data.expiring.length > 0) && (
             <div className={`alert ${data.kpis.expired ? 'bad' : 'warn'}`}>
               <MdEventBusy />
-              <div><strong>{data.kpis.expired ? `${data.kpis.expired} lote(s) vencido(s)` : ''}{data.kpis.expired && data.kpis.expiringSoon ? ' · ' : ''}{data.kpis.expiringSoon ? `${data.kpis.expiringSoon} lote(s) vencen en los próximos 60 días` : ''}</strong>
+              <div><strong>{data.kpis.expired ? `${pl(data.kpis.expired, 'lote vencido', 'lotes vencidos')}` : ''}{data.kpis.expired && data.kpis.expiringSoon ? ' · ' : ''}{data.kpis.expiringSoon ? `${pl(data.kpis.expiringSoon, 'lote', 'lotes')} vencen en los próximos 60 días` : ''}</strong>
                 {data.expiring.slice(0, 3).map((l) => `${l.product.name} (lote ${l.lot}, ${l.warehouseName})`).join(' · ')}</div>
               <Link to="/socorro/inventario/existencias?vencimiento=proximos" className="btn btn-outline btn-sm alert-actions">Ver lotes</Link>
             </div>
           )}
 
           <div className="grid grid-kpi">
-            <Kpi label="Unidades en bodega" value={qty(data.kpis.units)} icon={<MdInventory2 />} tone="navy" foot={`${data.kpis.lines} lotes / líneas de stock`} />
+            <Kpi label="Unidades en bodega" value={qty(data.kpis.units)} icon={<MdInventory2 />} tone="navy" foot={`${pl(data.kpis.lines, 'lote', 'lotes')} / líneas de stock`} />
             <Kpi label="Productos en catálogo" value={data.kpis.products} icon={<MdCategory />} tone="ok" foot="Activos" />
             <Kpi label="Stock bajo" value={data.kpis.low} icon={<MdWarning />} tone={data.kpis.low ? '' : 'ok'} foot="Productos bajo el mínimo de su bodega" />
             <Kpi label="Por vencer / vencidos" value={`${data.kpis.expiringSoon} / ${data.kpis.expired}`} icon={<MdEventBusy />} tone={data.kpis.expired ? '' : data.kpis.expiringSoon ? 'warn' : 'ok'} foot="Próximos 60 días" />
@@ -95,7 +96,7 @@ const InventoryDashboard = () => {
                 <Link key={c} to={`/socorro/inventario/existencias?categoria=${c}`} className="card inv-cat" style={{ borderTop: `3px solid ${CATEGORY_COLOR[c]}` }}>
                   <span className="kpi-label">{CATEGORY_PLURAL[c]}</span>
                   <div className="kpi-value">{qty(x.units)}</div>
-                  <span className="kpi-foot">{x.products} productos · {x.lines} lotes</span>
+                  <span className="kpi-foot">{pl(x.products, 'producto', 'productos')} · {pl(x.lines, 'lote', 'lotes')}</span>
                 </Link>
               )
             })}

@@ -105,12 +105,15 @@ export const NursingNoteForm = ({ kind, sourceId, initial, onClose, onSaved }) =
 export const NursingNotesCard = ({ kind, sourceId, canCreate = true }) => {
   const [rows, setRows] = useState(null)
   const [creating, setCreating] = useState(false)
+  const [allowed, setAllowed] = useState(false)
+  useEffect(() => { api.get('/notas-enfermeria-permiso', { params: { tipo: kind, id: sourceId }, noCache: true }).then(({ data }) => setAllowed(data.canCreate)).catch(() => setAllowed(false)) }, [kind, sourceId])
   const load = useCallback(() => api.get('/notas-enfermeria', { params: kind === 'traslado' ? { traslado: sourceId } : { evento: sourceId }, noCache: true }).then(({ data }) => setRows(data)).catch(() => setRows([])), [kind, sourceId])
   useEffect(() => { load() }, [load])
   return (
     <Card className="no-print" title="Notas de enfermería" icon={<MdNoteAlt style={{ color: 'var(--brand)' }} />}
       subtitle={kind === 'traslado' ? 'Registro de la atención del paciente durante el traslado' : 'Una nota por cada paciente atendido (historia de atención de primeros auxilios)'}
-      actions={canCreate && <button type="button" className="btn btn-primary btn-sm" onClick={() => setCreating(true)}><MdAdd /> Nueva nota</button>}>
+      actions={canCreate && allowed && <button type="button" className="btn btn-primary btn-sm" onClick={() => setCreating(true)}><MdAdd /> Nueva nota</button>}>
+      {!allowed && <p className="hint" style={{ margin: '0 0 8px' }}>{kind === 'traslado' ? 'Las hace el conductor o la tripulación del traslado (auxiliar, médico).' : 'Las hace el coordinador o el personal que autorice para la atención (botón «Autorizar atención» en el personal del evento).'}</p>}
       {!rows ? <Spinner /> : rows.length === 0 ? <Empty icon={<MdNoteAlt />}>Aún no hay notas de enfermería.</Empty> : (
         <ul className="list">{rows.map((n) => (
           <li key={n.id}><div className="grow"><strong><Link to={`/notas-enfermeria/${n.id}`}>{n.code}</Link> · {[n.patient.names, n.patient.surnames].filter(Boolean).join(' ')}</strong>

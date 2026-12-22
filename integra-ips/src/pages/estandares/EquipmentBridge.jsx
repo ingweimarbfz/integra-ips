@@ -5,6 +5,7 @@ import api from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import { hasModule } from '../../utils/permissions'
 import { Card, Spinner } from '../../components/ui'
+import { pl } from '../../utils/format'
 
 const go = (navigate, to) => { try { localStorage.setItem('cv_module', 'ips') } catch { /* sin almacenamiento */ } navigate(to) }
 const money = (n) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(n || 0)
@@ -31,7 +32,7 @@ const EquipmentBridge = () => {
               <div className="ib-grid">
                 <button type="button" className="ib-cat" onClick={() => go(navigate, '/equipos')}>
                   <span className="icon-bubble brand"><MdMedicalServices /></span>
-                  <div><strong>{d.total} equipos activos</strong><span>{d.byCategory.map((c) => `${c.name}: ${c.value}`).join(' · ') || 'Sin equipos'}</span></div><MdArrowForward className="ib-go" />
+                  <div><strong>{pl(d.total, 'equipo', 'equipos')} activos</strong><span>{d.byCategory.map((c) => `${c.name}: ${c.value}`).join(' · ') || 'Sin equipos'}</span></div><MdArrowForward className="ib-go" />
                 </button>
                 <button type="button" className="ib-cat" onClick={() => go(navigate, '/equipos')}>
                   <span className="icon-bubble brand"><MdBuild /></span>

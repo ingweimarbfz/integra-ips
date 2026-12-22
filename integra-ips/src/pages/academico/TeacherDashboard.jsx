@@ -4,7 +4,7 @@ import { MdErrorOutline, MdToday, MdClass, MdSchedule, MdGroups, MdOpenInNew, Md
 import api, { errorMessage } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import { PageHead, Card, Empty, Spinner, useToast } from '../../components/ui'
-import { formatDate } from '../../utils/format'
+import { formatDate, pl } from '../../utils/format'
 import { SessionModal } from './SchedulePage'
 import { TeacherCharts } from './PanelCharts'
 
@@ -70,7 +70,7 @@ const TeacherDashboard = () => {
               <div className="stack" style={{ gap: 10 }}>{d.groups.map((g) => (
                 <div key={g.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 13.5 }}>
                   <span><b>{g.code}</b><br /><span style={{ color: 'var(--muted)', fontSize: 12 }}>{g.program}{g.period ? ` · ${g.period}` : ''}</span></span>
-                  <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}><span className="badge">{g.students} estudiantes</span><Link className="btn btn-outline btn-sm" to={`/educacion/grupos/${g.id}/aula`}>Aula y calificaciones</Link></span>
+                  <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}><span className="badge">{pl(g.students, 'estudiante', 'estudiantes')}</span><Link className="btn btn-outline btn-sm" to={`/educacion/grupos/${g.id}/aula`}>Aula y calificaciones</Link></span>
                 </div>
               ))}</div>
             )}

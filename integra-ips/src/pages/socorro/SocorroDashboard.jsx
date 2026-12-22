@@ -15,6 +15,7 @@ import { PageHead, Card, Empty, Spinner } from '../../components/ui'
 import { StatusBadge, fmtDateTime, duration, qty, CATEGORY_LABELS } from './common'
 import SitesSummary from '../../components/SitesSummary'
 import { getSiteFilter } from '../../api/client'
+import { pl } from '../../utils/format'
 
 const axis = { fontSize: 11, fill: '#6B7280' }
 const currentMonth = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date()).slice(0, 7)
@@ -85,8 +86,8 @@ const SocorroDashboard = () => {
             <Kpi label="Eventos en curso" value={data.kpis.openEvents} icon={<MdEmergency />} tone={data.kpis.openEvents ? 'warn' : 'ok'} foot={data.kpis.openEvents ? 'Servicios activos ahora' : 'Ningún servicio activo'} />
             <Kpi label="Actividades del mes" value={data.kpis.monthEvents} icon={<MdEventAvailable />} tone="navy" foot={`Gestión del riesgo ${data.kpis.monthSocorro ?? 0} · Educación ${data.kpis.monthEducacion ?? 0}`} />
             <Kpi label="Horas de servicio" value={data.kpis.serviceHours} unit="h" icon={<MdTimer />} tone="ok" foot="Eventos finalizados del mes" />
-            <Kpi label="Voluntarios en servicio" value={data.kpis.volunteersInMonth} icon={<MdPeople />} tone="navy" foot={`De ${data.kpis.activeVolunteers} personas activas registradas`} />
-            <Kpi label="Stock bajo" value={data.kpis.lowStock} icon={<MdInventory2 />} tone={data.kpis.lowStock ? '' : 'ok'} foot={`De ${data.kpis.totalItems} elementos en inventario`} />
+            <Kpi label="Voluntarios en servicio" value={data.kpis.volunteersInMonth} icon={<MdPeople />} tone="navy" foot={`De ${pl(data.kpis.activeVolunteers, 'persona', 'personas')} activas registradas`} />
+            <Kpi label="Stock bajo" value={data.kpis.lowStock} icon={<MdInventory2 />} tone={data.kpis.lowStock ? '' : 'ok'} foot={`De ${pl(data.kpis.totalItems, 'elemento', 'elementos')} en inventario`} />
           </div>
 
           {user.role === 'administrador' && !getSiteFilter() && <SitesSummary />}
@@ -185,7 +186,7 @@ const SocorroDashboard = () => {
                   {data.byCategory.map((c) => (
                     <li key={c.name}>
                       <span className="icon-bubble brand"><MdInventory2 /></span>
-                      <div className="grow"><strong>{CATEGORY_LABELS[c.name]}</strong><span>{c.items} elementos</span></div>
+                      <div className="grow"><strong>{CATEGORY_LABELS[c.name]}</strong><span>{pl(c.items, 'elemento', 'elementos')}</span></div>
                       {c.low ? <span className="badge bad">{c.low} bajo</span> : <span className="badge ok">OK</span>}
                     </li>
                   ))}

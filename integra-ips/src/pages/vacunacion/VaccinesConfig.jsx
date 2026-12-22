@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { MdAdd, MdEdit, MdSave, MdErrorOutline, MdVaccines } from 'react-icons/md'
 import api, { errorMessage } from '../../api/client'
 import { PageHead, Card, Modal, Empty, Spinner, useToast } from '../../components/ui'
-import { formatMoney } from '../../utils/format'
+import { formatMoney, pl } from '../../utils/format'
 import './vacunacion.css'
 
 const VaccineForm = ({ initial, options, onClose, onSaved }) => {
@@ -70,7 +70,7 @@ const VaccinesConfig = () => {
             <tbody>{rows.map((v) => (
               <tr key={v.id} style={v.active ? undefined : { opacity: 0.55 }}>
                 <td><strong style={{ color: 'var(--ink)' }}>{v.name}</strong> {v.code && <span className="hint">{v.code}</span>}<div className="hint">{v.target}</div></td>
-                <td>{v.doseLabels.join(' → ')}{v.intervalDays.length > 0 && <div className="hint">cada {v.intervalDays.join(' / ')} días</div>}</td>
+                <td>{v.doseLabels.join(' → ')}{v.intervalDays.length > 0 && <div className="hint">cada {pl(v.intervalDays.join(' / '), 'día', 'días')}</div>}</td>
                 <td>{v.presentation === 'multidosis' ? `Multidosis x${v.dosesPerVial} · ${v.openVialHours} h abierto` : 'Unidosis'}<div className="hint">{v.route}</div></td>
                 <td>{v.productName || <span className="hint">Sin inventario</span>}</td>
                 <td>{v.pai ? <><span className="badge ok">PAI</span>{v.tariffName && <div className="hint">Aplicación a EPS {formatMoney(v.tariffPrice)}</div>}</> : <span className="badge warn">{v.tariffName ? `${formatMoney(v.tariffPrice)}` : 'Sin tarifa'}</span>}</td>

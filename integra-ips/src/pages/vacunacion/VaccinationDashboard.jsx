@@ -6,6 +6,7 @@ import api, { errorMessage } from '../../api/client'
 import { PageHead, Card, Empty, Spinner } from '../../components/ui'
 import MonthPicker, { shortMonth } from '../../components/MonthPicker'
 import './vacunacion.css'
+import { pl } from '../../utils/format'
 
 const currentMonth = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date()).slice(0, 7)
 const fmt = (iso) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '—')
@@ -77,7 +78,7 @@ const VaccinationDashboard = () => {
             <Card flush title="Seguimiento de dosis" subtitle="Personas con la siguiente dosis atrasada o próxima" actions={<Link to="/vacunacion/seguimiento" className="btn btn-outline btn-sm">Ver todo</Link>}>
               {d.overdue.length + d.upcoming.length === 0 ? <Empty icon={<MdEventRepeat />}>Nadie con dosis atrasadas ni próximas.</Empty> : (
                 <ul className="list" style={{ padding: '4px 20px 8px' }}>{[...d.overdue, ...d.upcoming].map((f) => (
-                  <li key={f.id}><div className="grow"><strong>{f.patient}</strong><span>{f.vaccine} · {f.nextDose} · {fmt(f.dueDate)}</span></div><span className={`badge ${f.daysLate > 0 ? 'warn' : ''}`}>{f.daysLate > 0 ? `${f.daysLate} días tarde` : f.daysLate === 0 ? 'Hoy' : `En ${-f.daysLate} días`}</span></li>
+                  <li key={f.id}><div className="grow"><strong>{f.patient}</strong><span>{f.vaccine} · {f.nextDose} · {fmt(f.dueDate)}</span></div><span className={`badge ${f.daysLate > 0 ? 'warn' : ''}`}>{f.daysLate > 0 ? `${pl(f.daysLate, 'día', 'días')} tarde` : f.daysLate === 0 ? 'Hoy' : `En ${pl(-f.daysLate, 'día', 'días')}`}</span></li>
                 ))}</ul>
               )}
             </Card>

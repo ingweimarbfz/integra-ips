@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { MdDraw, MdVisibility, MdDoneAll, MdWarning } from 'react-icons/md'
 import api, { errorMessage } from '../api/client'
 import { Card, Modal, Spinner, useToast } from './ui'
+import { pl } from '../utils/format'
 
 const TZ = 'America/Bogota'
 const fmt = (iso) => (iso ? new Intl.DateTimeFormat('es-CO', { timeZone: TZ, day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(iso.length === 10 ? `${iso}T12:00:00` : iso)) : '')
@@ -28,7 +29,7 @@ const PendingSignatures = ({ types } = {}) => {
     setConfirm(false); setBusy('all')
     try {
       const { data: r } = await api.post('/firmas/lote', types ? { items: data.items } : {})
-      toast(r.errors.length ? `${r.signed} firmados · ${r.errors.length} con error` : `${r.signed} documentos firmados`, r.errors.length ? 'bad' : 'ok'); load()
+      toast(r.errors.length ? `${r.signed} firmados · ${r.errors.length} con error` : `${pl(r.signed, 'documento', 'documentos')} firmados`, r.errors.length ? 'bad' : 'ok'); load()
     } catch (e) { toast(errorMessage(e), 'bad') } finally { setBusy('') }
   }
   const shown = all ? data.items : data.items.slice(0, 6)

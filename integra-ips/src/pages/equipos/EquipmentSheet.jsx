@@ -5,6 +5,7 @@ import { CATEGORY, STATUS, RESPONSIBLE, RESULT, daysFromToday } from './common'
 import '../../components/cytology.css'
 import { useAuth } from '../../context/AuthContext'
 import { SignBlock, useDocSignatures } from '../../components/signature'
+import { pl } from '../../utils/format'
 
 const F = ({ label, value, wide }) => (
   <div className={`cy-field${wide ? ' cy-field-wide' : ''}`}><span className="cy-field-label">{label}</span><span className="cy-field-value">{value || '—'}</span></div>
@@ -55,10 +56,10 @@ const EquipmentSheet = ({ eq, onBack }) => {
             <F label="Valor de compra" value={eq.purchasePrice != null ? money(eq.purchasePrice) : null} />
             {eq.photo && <img src={eq.photo} alt={eq.name} className="eq-sheet-photo" />}
             {eq.category === 'biomedico' && <><F label="Registro INVIMA" value={eq.invima} /><F label="Clase de riesgo" value={eq.riskClass} /></>}
-            <div className="cy-field"><span className="cy-field-label">Garantía hasta</span><span className="cy-field-value">{dateLabel(eq.warrantyUntil)} {eq.warrantyUntil && <span className={`badge ${warranty < 0 ? '' : warranty <= 30 ? 'warn' : 'ok'}`}>{warranty < 0 ? 'Vencida' : warranty <= 30 ? `${warranty} días` : 'Vigente'}</span>}</span></div>
+            <div className="cy-field"><span className="cy-field-label">Garantía hasta</span><span className="cy-field-value">{dateLabel(eq.warrantyUntil)} {eq.warrantyUntil && <span className={`badge ${warranty < 0 ? '' : warranty <= 30 ? 'warn' : 'ok'}`}>{warranty < 0 ? 'Vencida' : warranty <= 30 ? `${pl(warranty, 'día', 'días')}` : 'Vigente'}</span>}</span></div>
             <F label="Stock" value={`${eq.quantity} unidad${eq.quantity === 1 ? '' : 'es'}${eq.minQuantity ? ` (mín. ${eq.minQuantity})` : ''}`} />
-            <F label="Frecuencia preventivo" value={eq.maintenanceMonths ? `Cada ${eq.maintenanceMonths} meses` : 'Sin plan'} />
-            <div className="cy-field"><span className="cy-field-label">Próximo preventivo</span><span className="cy-field-value">{dateLabel(eq.nextPreventive)} {eq.nextPreventive && <span className={`badge ${next < 0 ? 'bad' : next <= 15 ? 'warn' : 'ok'}`}>{next < 0 ? 'Vencido' : `${next} días`}</span>}</span></div>
+            <F label="Frecuencia preventivo" value={eq.maintenanceMonths ? `Cada ${pl(eq.maintenanceMonths, 'mes', 'meses')}` : 'Sin plan'} />
+            <div className="cy-field"><span className="cy-field-label">Próximo preventivo</span><span className="cy-field-value">{dateLabel(eq.nextPreventive)} {eq.nextPreventive && <span className={`badge ${next < 0 ? 'bad' : next <= 15 ? 'warn' : 'ok'}`}>{next < 0 ? 'Vencido' : `${pl(next, 'día', 'días')}`}</span>}</span></div>
           </div>
         </section>
 

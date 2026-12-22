@@ -34,8 +34,8 @@ const Rows = ({ label, rows, onChange, cols, empty, add }) => (
 )
 
 // IIPS-040 · Conceptos de la cotización: cantidad × valor unitario = total de cada ítem (2 horas de ambulancia, 6 voluntarios…).
-const UNITS = { servicio: 'Servicio', hora: 'Hora(s)', voluntario: 'Voluntario(s)', persona: 'Persona(s)', dia: 'Día(s)', jornada: 'Jornada(s)', km: 'Km', unidad: 'Unidad(es)' }
-export const unitLabel = (u, q) => { const l = UNITS[u]; if (!l) return ''; return Number(q) === 1 ? l.replace(/\(.*?\)/, '') : l.replace(/[()]/g, '') }
+const UNITS = { servicio: ['servicio', 'servicios'], hora: ['hora', 'horas'], voluntario: ['voluntario', 'voluntarios'], persona: ['persona', 'personas'], dia: ['día', 'días'], jornada: ['jornada', 'jornadas'], km: ['km', 'km'], unidad: ['unidad', 'unidades'] }
+export const unitLabel = (u, q) => { const l = UNITS[u]; if (!l) return ''; return Number(q) === 1 ? l[0] : l[1] }
 const hoursBetween = (a, b) => { if (!a || !b) return 0; const h = (new Date(b) - new Date(a)) / 3600000; return h > 0 ? Math.ceil(h * 2) / 2 : 0 }
 const PriceRows = ({ rows, onChange, form }) => {
   const upd = (i, k, v) => onChange(rows.map((x, j) => (j === i ? { ...x, [k]: v } : x)))
@@ -59,7 +59,7 @@ const PriceRows = ({ rows, onChange, form }) => {
             <div key={i} className="price-row">
               <input value={r.concept ?? ''} onChange={(e) => upd(i, 'concept', e.target.value)} placeholder="Concepto" aria-label="Concepto" />
               <input type="number" min="0" step="0.5" value={r.quantity ?? ''} onChange={(e) => upd(i, 'quantity', e.target.value)} aria-label="Cantidad" />
-              <select value={r.unit || 'servicio'} onChange={(e) => upd(i, 'unit', e.target.value)} aria-label="Unidad">{Object.entries(UNITS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+              <select value={r.unit || 'servicio'} onChange={(e) => upd(i, 'unit', e.target.value)} aria-label="Unidad">{Object.entries(UNITS).map(([k, l]) => <option key={k} value={k}>{(Number(r.quantity) === 1 ? l[0] : l[1]).replace(/^./, (c) => c.toUpperCase())}</option>)}</select>
               <input type="number" min="0" step="100" value={r.unitPrice ?? ''} onChange={(e) => upd(i, 'unitPrice', e.target.value)} placeholder="Valor unitario" aria-label="Valor unitario" />
               <strong className="num">{money((Number(r.quantity) || 0) * (Number(r.unitPrice) || 0))}</strong>
               <button type="button" className="btn btn-ghost btn-icon" aria-label="Quitar" style={{ color: 'var(--bad)' }} onClick={() => onChange(rows.filter((_, j) => j !== i))}><MdDelete /></button>
@@ -314,7 +314,7 @@ export const PlannedEventDetail = () => {
               <tbody>
                 {/* IIPS-040 · Al cliente se le muestra el personal agrupado por cargo (sin Socorrismo, Juventud…); en pantalla, el desglose interno. */}
                 {clientPersonnel(p.personnel).map((x, i) => <tr key={`c${i}`} className="print-only-row"><td>{x.role}</td><td>Personal</td><td>{x.quantity}</td></tr>)}
-                {p.personnel.map((x, i) => <tr key={`p${i}`} className="no-print"><td>{x.role}</td><td>{x.agrupacion || 'Personal'} <small style={{ color: 'var(--muted)' }}>(interno)</small></td><td>{x.quantity}</td></tr>)}
+                {p.personnel.map((x, i) => <tr key={`p${i}`} className="no-print"><td>{x.role}</td><td>{x.agrupacion || 'Personal'}</td><td>{x.quantity}</td></tr>)}
                 {p.vehicles.map((x, i) => <tr key={`v${i}`}><td>{x.type === 'otro' ? 'Vehículo' : `Ambulancia ${x.type}`}</td><td>{x.notes || '—'}</td><td>{x.quantity}</td></tr>)}
                 {p.elements.map((x, i) => <tr key={`e${i}`}><td>{x.name}</td><td>Elemento</td><td>{x.quantity}</td></tr>)}
               </tbody>

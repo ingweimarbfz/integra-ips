@@ -4,6 +4,7 @@ import api, { errorMessage } from '../../api/client'
 import { PageHead, Card, Modal, Empty, Spinner, useToast } from '../../components/ui'
 import { useCatalogs, resetCatalogs } from './common'
 import { Confirm } from './StaffDetail'
+import { pl } from '../../utils/format'
 
 const ReqForm = ({ cat, initial, onClose, onSaved }) => {
   const editing = Boolean(initial?.id)
@@ -159,7 +160,7 @@ const ThConfig = () => {
             <React.Fragment key={r.id}>
             {(i === 0 || cat.requirements[i - 1].category !== r.category) && <li className="th-list-sec">{r.categoryLabel}</li>}
             <li style={r.active ? undefined : { opacity: 0.55 }}>
-              <div className="grow"><strong>{r.code ? `${r.code} ` : ''}{r.name}</strong><span>{[r.general ? 'Todo el personal' : 'Según cargo', r.expires ? `Vence${r.validityMonths ? ` cada ${r.validityMonths} meses` : ''}` : 'No vence', r.maxAgeDays ? `Máx. ${r.maxAgeDays} días al ingreso` : null, r.folder ? 'Estándar por profesional' : null, r.inListado ? 'En listado' : null, r.active ? null : 'Inactivo'].filter(Boolean).join(' · ')}</span></div>
+              <div className="grow"><strong>{r.code ? `${r.code} ` : ''}{r.name}</strong><span>{[r.general ? 'Todo el personal' : 'Según cargo', r.expires ? `Vence${r.validityMonths ? ` cada ${pl(r.validityMonths, 'mes', 'meses')}` : ''}` : 'No vence', r.maxAgeDays ? `Máx. ${pl(r.maxAgeDays, 'día', 'días')} al ingreso` : null, r.folder ? 'Estándar por profesional' : null, r.inListado ? 'En listado' : null, r.active ? null : 'Inactivo'].filter(Boolean).join(' · ')}</span></div>
               <button type="button" className="btn btn-ghost btn-icon" aria-label="Editar" onClick={() => setModal({ req: r })}><MdEdit /></button>
               <button type="button" className="btn btn-ghost btn-icon" aria-label="Eliminar" style={{ color: 'var(--bad)' }} onClick={() => setModal({ delReq: r })}><MdDelete /></button>
             </li>

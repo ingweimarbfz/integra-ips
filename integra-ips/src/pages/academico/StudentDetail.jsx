@@ -4,7 +4,7 @@ import { MdArrowBack, MdEdit, MdAdd, MdErrorOutline, MdHowToReg, MdPerson, MdKey
 import api, { errorMessage } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import { PageHead, Card, Modal, Empty, Spinner, useToast } from '../../components/ui'
-import { formatDate, formatMoney } from '../../utils/format'
+import { formatDate, formatMoney, pl } from '../../utils/format'
 import { DOC_TYPES, ENROLL_STATUS, StatusBadge, currentAcademicPeriod, AccountBadge, ContractBadge } from './common'
 import { discountLabel } from '../DiscountsCard'
 import { AccountModal } from './EnrollmentAccount'
@@ -129,7 +129,7 @@ export const EnrollmentForm = ({ student, initial, onClose, onSaved }) => {
             {disc && row(`Descuento · ${disc.name}`, `− ${formatMoney(discount)}`)}
             {agr && row(`Convenio · ${agr.name} (${agr.contributionPct} %)`, `− ${formatMoney(agreement)}`)}
             <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, borderTop: '1px solid var(--line)', paddingTop: 8 }}><span>A cargo del estudiante</span><span>{formatMoney(total)}</span></div>
-            <div style={{ color: 'var(--muted)', fontSize: 12.5 }}>{installments > 1 ? `${installments} cuotas de ${formatMoney(Math.round(total / installments))}${plan?.intervalMonths > 1 ? ` cada ${plan.intervalMonths} meses` : ' mensuales'}` : 'Pago de contado'}</div>
+            <div style={{ color: 'var(--muted)', fontSize: 12.5 }}>{installments > 1 ? `${pl(installments, 'cuota', 'cuotas')} de ${formatMoney(Math.round(total / installments))}${plan?.intervalMonths > 1 ? ` cada ${pl(plan.intervalMonths, 'mes', 'meses')}` : ' mensuales'}` : 'Pago de contado'}</div>
             {agr && agreement > 0 && <div style={{ color: 'var(--muted)', fontSize: 12.5 }}>El aporte del convenio se factura aparte a {agr.name}.</div>}
             {program?.kind === 'carrera_tecnica' && <div className="alert info" style={{ margin: 0, fontSize: 12.5 }}><span>Carrera técnica: el estudiante debe firmar el contrato de matrícula y aceptar el reglamento.</span></div>}
             {locked && <div style={{ color: 'var(--warn)', fontSize: 12 }}>Tiene factura o pagos: el valor y las cuotas no se pueden cambiar.</div>}

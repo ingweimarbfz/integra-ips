@@ -4,7 +4,7 @@ import { MdArrowBack, MdSave, MdErrorOutline, MdDraw, MdPrint, MdDoneAll, MdLock
 import api, { errorMessage } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import { PageHead, Card, Modal, Spinner, useToast } from '../../components/ui'
-import { formatDate } from '../../utils/format'
+import { formatDate, pl } from '../../utils/format'
 import { Pad } from './ContractPage'
 
 export const ATT = { presente: ['P', 'Presente', 'ok'], tarde: ['T', 'Llegó tarde', 'warn'], excusa: ['E', 'Excusa', 'info'], ausente: ['A', 'Ausente', 'bad'] }
@@ -127,7 +127,7 @@ const AttendancePage = () => {
         </Card>
       </div>
       {modal?.student && <SignModal title={`Firma de ${modal.student.fullName}`} hint="El estudiante firma en este dispositivo. También puede firmar después desde su portal." onClose={() => setModal(null)} onSign={(sig) => post(`/${modal.student.studentId}/firma`, { signature: sig }, 'Firma registrada')} />}
-      {modal?.close && <SignModal title="Cerrar acta de asistencia" hint={`Quedan ${d.summary.sinMarcar} estudiantes sin marcar. Después de cerrar no se puede cambiar la asistencia.`} allowSaved onClose={() => setModal(null)} onSign={(sig) => post('/cerrar', { signature: sig }, 'Acta cerrada y firmada')} />}
+      {modal?.close && <SignModal title="Cerrar acta de asistencia" hint={`Quedan ${pl(d.summary.sinMarcar, 'estudiante', 'estudiantes')} sin marcar. Después de cerrar no se puede cambiar la asistencia.`} allowSaved onClose={() => setModal(null)} onSign={(sig) => post('/cerrar', { signature: sig }, 'Acta cerrada y firmada')} />}
       {modal?.director && <SignModal title="Firma del director de educación" allowSaved onClose={() => setModal(null)} onSign={(sig) => post('/firmar-director', { signature: sig }, 'Acta firmada por el director')} />}
       {modal?.reopen && (
         <Modal title="Reabrir acta" size="sm" onClose={() => setModal(null)} footer={<><button type="button" className="btn btn-outline" onClick={() => setModal(null)}>Cancelar</button><button type="button" className="btn btn-danger" onClick={() => post('/reabrir', { reason }, 'Acta reabierta').catch((e) => toast(errorMessage(e), 'bad'))}><MdLockOpen /> Reabrir</button></>}>

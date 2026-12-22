@@ -10,6 +10,7 @@ import { money, dateLabel } from '../vehiculos/common'
 import { EquipmentForm } from './EquipmentPage'
 import EquipmentSheet from './EquipmentSheet'
 import { CATEGORY, RESPONSIBLE, RESULT, CategoryIcon, StatusBadge, NextBadge, WarrantyBadge } from './common'
+import { pl } from '../../utils/format'
 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date())
 
@@ -47,7 +48,7 @@ const MaintForm = ({ eq, initial, onClose, onSaved }) => {
           <div className="field"><label>{f.responsibleType === 'taller' ? 'Taller / empresa' : 'Empresa (opcional)'}</label><input value={f.company} onChange={set('company')} /></div>
           <div className="field"><label>Mano de obra (COP)</label><input type="number" min="0" value={f.laborCost} onChange={set('laborCost')} /></div>
           <div className="field"><label>Resultado</label><select value={f.result} onChange={set('result')}>{Object.entries(RESULT).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}</select><span className="hint">Actualiza el estado del equipo</span></div>
-          {f.type === 'preventivo' && <div className="field"><label>Próximo preventivo</label><input type="date" value={f.nextDueDate} min={f.date} onChange={set('nextDueDate')} /><span className="hint">{eq.maintenanceMonths ? `Vacío = cada ${eq.maintenanceMonths} meses` : 'Opcional'}</span></div>}
+          {f.type === 'preventivo' && <div className="field"><label>Próximo preventivo</label><input type="date" value={f.nextDueDate} min={f.date} onChange={set('nextDueDate')} /><span className="hint">{eq.maintenanceMonths ? `Vacío = cada ${pl(eq.maintenanceMonths, 'mes', 'meses')}` : 'Opcional'}</span></div>}
         </div>
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
@@ -155,7 +156,7 @@ const EquipmentDetail = () => {
             <Spec label="Marca">{eq.brand}</Spec><Spec label="Modelo">{eq.model}</Spec><Spec label="Serial">{eq.serial}</Spec>
             {eq.category === 'biomedico' && <><Spec label="Registro INVIMA">{eq.invima}</Spec><Spec label="Clase de riesgo">{eq.riskClass}</Spec></>}
             <Spec label="Proveedor">{eq.supplier}</Spec><Spec label="Fecha de compra">{dateLabel(eq.purchaseDate)}</Spec><Spec label="Valor de compra">{eq.purchasePrice != null ? money(eq.purchasePrice) : null}</Spec>
-            <Spec label="Frecuencia preventivo">{eq.maintenanceMonths ? `Cada ${eq.maintenanceMonths} meses` : 'Sin plan'}</Spec>
+            <Spec label="Frecuencia preventivo">{eq.maintenanceMonths ? `Cada ${pl(eq.maintenanceMonths, 'mes', 'meses')}` : 'Sin plan'}</Spec>
           </div>
         </Card>
         <Card title="Ficha técnica">

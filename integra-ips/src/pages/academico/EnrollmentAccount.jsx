@@ -4,7 +4,7 @@ import { MdAdd, MdErrorOutline, MdReceiptLong, MdBlock, MdGavel, MdRequestQuote 
 import api, { errorMessage } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import { Modal, Spinner, useToast } from '../../components/ui'
-import { formatDate, formatMoney } from '../../utils/format'
+import { formatDate, formatMoney, pl } from '../../utils/format'
 import { PAY_METHODS, AccountBadge, ContractBadge } from './common'
 import { inPlan } from '../../utils/permissions'
 
@@ -95,8 +95,8 @@ export const AccountView = ({ enrollment: e, onChange, readOnly = false, receipt
   return (
     <div className="stack" style={{ gap: 14 }}>
       <div className="grid grid-kpi">
-        <div className="card kpi"><span className="kpi-label">Valor a cargo del estudiante</span><div className="kpi-value" style={{ fontSize: 22 }}>{formatMoney(acc.total)}</div><div className="kpi-foot">{e.installments > 1 ? `${e.installments} cuotas` : 'Contado'}</div></div>
-        <div className="card kpi"><span className="kpi-label">Pagado</span><div className="kpi-value" style={{ fontSize: 22, color: 'var(--ok)' }}>{formatMoney(acc.paid)}</div><div className="kpi-foot">{acc.payments.filter((p) => !p.voided).length} recibos</div></div>
+        <div className="card kpi"><span className="kpi-label">Valor a cargo del estudiante</span><div className="kpi-value" style={{ fontSize: 22 }}>{formatMoney(acc.total)}</div><div className="kpi-foot">{e.installments > 1 ? `${pl(e.installments, 'cuota', 'cuotas')}` : 'Contado'}</div></div>
+        <div className="card kpi"><span className="kpi-label">Pagado</span><div className="kpi-value" style={{ fontSize: 22, color: 'var(--ok)' }}>{formatMoney(acc.paid)}</div><div className="kpi-foot">{pl(acc.payments.filter((p) => !p.voided).length, 'recibo', 'recibos')}</div></div>
         <div className="card kpi"><span className="kpi-label">Saldo</span><div className="kpi-value" style={{ fontSize: 22 }}>{formatMoney(acc.balance)}</div><div className="kpi-foot"><AccountBadge state={acc.state} />{acc.overdue > 0 && <span>{formatMoney(acc.overdue)} vencido</span>}</div></div>
       </div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>

@@ -9,6 +9,7 @@ import { SignBlock, useDocSignatures } from '../../components/signature'
 import { fmt, printedAt, thBase, thScope, THSCOPE_LABEL } from './common'
 import FormatHeader from './FormatHeader'
 import '../../components/cytology.css'
+import { pl } from '../../utils/format'
 
 // Formato de lista de chequeo de gestión de talento humano (estructura del formato de la IPS: Sí / No / Obs).
 const ChecklistSheet = () => {
@@ -38,7 +39,7 @@ const ChecklistSheet = () => {
         <table className="th-form-id">
           <tbody>
             <tr><th>Nombre completo:</th><td>{s.fullName}</td><th>Fecha de diligenciamiento:</th><td>{fmt(c.date)}</td></tr>
-            <tr><th>Cédula de ciudadanía No.:</th><td>{s.document}</td><th>Resultado:</th><td><b>{c.result === 'cumple' ? 'CUMPLE' : 'NO CUMPLE'}</b> ({c.compliant} de {c.total} ítems aplicables)</td></tr>
+            <tr><th>Cédula de ciudadanía No.:</th><td>{s.document}</td><th>Resultado:</th><td><b>{c.result === 'cumple' ? 'CUMPLE' : 'NO CUMPLE'}</b> ({c.compliant} de {pl(c.total, 'ítem', 'ítems')} aplicables)</td></tr>
             <tr><th>Denominación del cargo:</th><td colSpan={3}>{s.positionName || '—'}{s.profession ? ` · ${s.profession}` : ''}</td></tr>
           </tbody>
         </table>
